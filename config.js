@@ -11,6 +11,13 @@ window.SHEET = {
   url: "https://docs.google.com/spreadsheets/d/1dsAFMeyFM9exv12LMl0Z4WlUTrVVe5KVqi-1FC7sj2A/edit",
 };
 
+// 멤버 DB 시트: 이름 | 링크 | 사진  (사진 칸에 구글 드라이브 공유 링크나 이미지 주소)
+window.MEMBER_DB = {
+  id: "13NMhES6TekXvCaNGyksVp08TghDRm5C9K9psbJADN_4",
+  url: "https://docs.google.com/spreadsheets/d/13NMhES6TekXvCaNGyksVp08TghDRm5C9K9psbJADN_4/edit",
+  tab: "시트1",
+};
+
 function parseCsv(text) {
   var rows = [], row = [], cell = "", q = false;
   for (var i = 0; i < text.length; i++) {
@@ -30,8 +37,8 @@ function parseCsv(text) {
 }
 
 // 시트 탭 하나를 읽어서 머리줄을 뺀 행 배열로 돌려줌
-window.sheetRows = function (tab) {
-  var u = "https://docs.google.com/spreadsheets/d/" + SHEET.id +
+window.sheetRows = function (tab, id) {
+  var u = "https://docs.google.com/spreadsheets/d/" + (id || SHEET.id) +
     "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
   return fetch(u, { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("sheet_failed");
@@ -67,6 +74,23 @@ window.loadMembers = function () {
     return rows.filter(function (r) { return r[0]; }).map(function (r) {
       return { id: r[0], name: r[0], role: r[1] || "", prayers: r.slice(2).filter(Boolean) };
     });
+  });
+};
+
+// 구글 드라이브 공유 링크 → 바로 보이는 이미지 주소
+window.photoUrl = function (v) {
+  v = (v || "").trim();
+  if (!/^https?:\/\//i.test(v)) return "";
+  var m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]{10,})/i);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600" : v;
+};
+
+// '멤버 DB' 시트: 이름 → 사진 주소
+window.loadMemberDb = function () {
+  return sheetRows(MEMBER_DB.tab, MEMBER_DB.id).then(function (rows) {
+    var out = {};
+    rows.forEach(function (r) { var u = photoUrl(r[2]); if (r[0] && u) out[r[0]] = u; });
+    return out;
   });
 };
 
