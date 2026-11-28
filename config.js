@@ -11,6 +11,7 @@ window.SHEET = {
   url: "https://docs.google.com/spreadsheets/d/1dsAFMeyFM9exv12LMl0Z4WlUTrVVe5KVqi-1FC7sj2A/edit",
 };
 
+
 function parseCsv(text) {
   var rows = [], row = [], cell = "", q = false;
   for (var i = 0; i < text.length; i++) {
@@ -61,14 +62,24 @@ window.loadCommon = function () {
   });
 };
 
-// '팀원' 탭: 이름 | 역할 | 기도제목1 | 기도제목2 | ...
+// '팀원' 탭: 이름 | 역할 | 링크 | 사진 | 기도제목1 | 기도제목2 | ...
+// (링크는 시트 수식으로 만드는 개인 링크라 사이트에선 안 씀)
 window.loadMembers = function () {
   return sheetRows("팀원").then(function (rows) {
     return rows.filter(function (r) { return r[0]; }).map(function (r) {
-      return { id: r[0], name: r[0], role: r[1] || "", prayers: r.slice(2).filter(Boolean) };
+      return { id: r[0], name: r[0], role: r[1] || "", photo: photoUrl(r[3]), prayers: r.slice(4).filter(Boolean) };
     });
   });
 };
+
+// 구글 드라이브 공유 링크 → 바로 보이는 이미지 주소
+window.photoUrl = function (v) {
+  v = (v || "").trim();
+  if (!/^https?:\/\//i.test(v)) return "";
+  var m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]{10,})/i);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600" : v;
+};
+
 
 window.sbGet = function (path) {
   return fetch(SB.url + "/rest/v1/" + path, {

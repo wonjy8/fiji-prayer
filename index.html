@@ -40,17 +40,17 @@
   /* 하단 고정 탭 바 */
   .tabs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:calc(100% - 40px);max-width:340px;z-index:20}
-  .tabs-inner{display:grid;grid-template-columns:1fr 1fr;padding:5px;position:relative;border-radius:999px;
+  .tabs-inner{display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:5px;position:relative;border-radius:999px;
     background:rgba(28,27,25,.4);border:1px solid rgba(255,255,255,.1);
     -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
     box-shadow:0 8px 24px rgba(0,0,0,.3)}
   .tab{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:800;
-    color:rgba(236,230,214,.7);padding:11px 0;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
+    color:rgba(236,230,214,.7);padding:11px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
   .tab[aria-selected="true"]{color:var(--cream)}
-  .tab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;
+  .tab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--n,2));border-radius:999px;
     background:rgba(255,255,255,.12);
     transition:transform .3s cubic-bezier(.3,.7,.2,1)}
-  .tabs[data-tab="team"] .tab-pill{transform:translateX(100%)}
+  .tab-pill{transform:translateX(calc(100% * var(--i,0)))}
 
   .panel{padding:14px 20px 40px}
   .panel[hidden]{display:none}
@@ -68,6 +68,12 @@
   .prayer:last-child{border-bottom:0}
   .num{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(63,151,214,.16);color:var(--blue);
     font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+
+  /* ── 개인 링크로 들어온 사람 ── */
+  .me-head{text-align:center;padding:18px 0 22px}
+  .me-head .avatar{width:110px;height:110px;margin:0 auto;font-size:36px;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--blue)}
+  .me-head h2{font-size:26px;font-weight:900;margin-top:16px;color:var(--cream)}
+  .me-head .role{font-size:13px;color:var(--blue);font-weight:600}
 
   /* ── Team grid ── */
   .team-hint{font-size:13px;color:var(--muted);margin:14px 4px 16px}
@@ -123,6 +129,7 @@
     </div>
   </nav>
 
+  <section class="panel" id="panel-me" hidden></section>
   <section class="panel" id="panel-common"></section>
   <section class="panel" id="panel-team" hidden>
     <p class="team-hint">팀원을 누르면 개인 기도제목을 볼 수 있어요</p>
@@ -186,13 +193,17 @@
 
   function avatar(el, m){
     var n = m.name || '?';
+    el.dataset.who = m.name;
     el.textContent = n.charAt(n.length > 2 ? 1 : 0);
-    var src = P['m:' + m.name];
-    if (src){
-      var i = new Image(); i.alt = n;
-      i.onload = function(){ el.textContent=''; el.appendChild(i); };
+    // 시트 사진 우선, 안 되면 관리자에서 올린 사진
+    var srcs = [m.photo, P['m:' + m.name]].filter(Boolean);
+    (function next(){
+      var src = srcs.shift(); if (!src) return;
+      var i = new Image(); i.alt = n; i.referrerPolicy = 'no-referrer';
+      i.onload = function(){ if (el.dataset.who !== m.name) return; el.textContent=''; el.appendChild(i); };
+      i.onerror = next;
       i.src = src;
-    }
+    })();
   }
   M.members.forEach(function(m){
     var b = document.createElement('button'); b.className='member';
@@ -202,12 +213,32 @@
     $('grid').appendChild(b);
   });
 
+  // 개인 링크(?m=이름)로 들어오면 그 사람 탭을 맨 앞에
+  var meKey = new URLSearchParams(location.search).get('m');
+  var me = meKey && M.members.find(function(m){ return m.id === meKey.trim(); });
+  if (me){
+    var tb = document.createElement('button');
+    tb.className = 'tab'; tb.setAttribute('role','tab'); tb.dataset.tab = 'me'; tb.textContent = me.name;
+    var inner = document.querySelector('.tabs-inner');
+    inner.insertBefore(tb, inner.querySelector('.tab'));
+    inner.style.setProperty('--n', 3);
+    document.querySelector('.tab[data-tab="common"]').textContent = '공통';
+    document.querySelector('.tab[data-tab="team"]').textContent = '개인';
+    $('panel-me').innerHTML = '<div class="me-head"><div class="avatar"></div><h2>'+esc(me.name)+'</h2><div class="role">'+esc(me.role||'')+'</div></div>'+
+      '<div class="group-title">기도제목</div><div class="card">'+(list(me.prayers) || '<div class="empty">기도제목을 준비하고 있어요</div>')+'</div>';
+    avatar($('panel-me').querySelector('.avatar'), me);
+    document.title = me.name + ' 기도제목 · ' + M.title;
+  }
+
   // tabs
+  var TABS = Array.prototype.map.call(document.querySelectorAll('.tab'), function(b){ return b.dataset.tab; });
   function setTab(t){
     $('tabs').dataset.tab = t;
+    document.querySelector('.tabs-inner').style.setProperty('--i', TABS.indexOf(t));
     document.querySelectorAll('.tab').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab===t) });
-    $('panel-common').hidden = t!=='common'; $('panel-team').hidden = t!=='team';
+    TABS.forEach(function(x){ $('panel-' + x).hidden = x !== t; });
   }
+  setTab(me ? 'me' : 'common');
   document.querySelectorAll('.tab').forEach(function(b){
     b.onclick = function(){
       setTab(b.dataset.tab);
@@ -245,7 +276,7 @@
   window.addEventListener('hashchange', route);
   $('back').onclick = function(){
     if (openedInApp) { openedInApp = false; history.back(); }
-    else { history.replaceState(null,'',location.pathname); route(); }
+    else { history.replaceState(null,'',location.pathname + location.search); route(); }
   };
   route();
 })();
