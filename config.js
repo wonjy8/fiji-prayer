@@ -30,8 +30,8 @@ function parseCsv(text) {
   return rows;
 }
 
-// 시트 탭 하나를 읽어서 머리줄을 뺀 행 배열로 돌려줌
-window.sheetRows = function (tab) {
+// 시트 탭 하나를 읽어서 머리줄을 포함한 행 배열로 돌려줌
+window.sheetTable = function (tab) {
   var u = "https://docs.google.com/spreadsheets/d/" + SHEET.id +
     "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
   return fetch(u, { cache: "no-store" }).then(function (r) {
@@ -39,10 +39,13 @@ window.sheetRows = function (tab) {
     return r.text();
   }).then(function (t) {
     if (/^\s*</.test(t)) throw new Error("sheet_not_shared");
-    return parseCsv(t).slice(1).map(function (r) {
+    return parseCsv(t).map(function (r) {
       return r.map(function (c) { return c.trim(); });
     });
   });
+};
+window.sheetRows = function (tab) {
+  return sheetTable(tab).then(function (rows) { return rows.slice(1); });
 };
 
 // '공통' 탭: 묶음 | 기도제목  (묶음이 비면 위 묶음에 이어짐)
@@ -62,12 +65,22 @@ window.loadCommon = function () {
   });
 };
 
-// '팀원' 탭: 이름 | 역할 | 링크 | 사진 | 기도제목1 | 기도제목2 | ...
-// (링크는 시트 수식으로 만드는 개인 링크라 사이트에선 안 씀)
+// '팀원' 탭: 이름 | 기도제목1 | 기도제목2 | ... | 링크 | 사진
+// 머리줄 이름으로 칸을 찾으니 칸 순서는 바뀌어도 됨.
+// '링크'·'사진'·'역할'이 아닌 나머지 칸은 모두 기도제목 (링크는 시트 수식으로 만드는 개인 링크라 사이트에선 안 씀)
 window.loadMembers = function () {
-  return sheetRows("팀원").then(function (rows) {
-    return rows.filter(function (r) { return r[0]; }).map(function (r) {
-      return { id: r[0], name: r[0], role: r[1] || "", photo: photoUrl(r[3]), prayers: r.slice(4).filter(Boolean) };
+  return sheetTable("팀원").then(function (rows) {
+    var head = rows[0] || [], col = {};
+    head.forEach(function (h, i) { if (i && /^(링크|사진|역할)$/.test(h)) col[h] = i; });
+    return rows.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+      return {
+        id: r[0], name: r[0],
+        role: col["역할"] ? r[col["역할"]] || "" : "",
+        photo: col["사진"] ? photoUrl(r[col["사진"]]) : "",
+        prayers: r.filter(function (c, i) {
+          return i && c && i !== col["링크"] && i !== col["사진"] && i !== col["역할"];
+        }),
+      };
     });
   });
 };
