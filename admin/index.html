@@ -213,7 +213,7 @@
     var gp = photoOf('group');
     var h = '';
     h += '<section class="sec"><h2>기본 정보</h2><p class="desc">페이지 맨 위에 보이는 내용이에요</p>'+
-      field('제목','title') + field('영문 부제목','subtitle') + field('기간','date') + field('장소','place') +
+      field('제목','title') + field('기간','date') +
       field('말씀 구절','verse.text',true) + field('말씀 출처','verse.ref',false,'예) 마태복음 28:19') +
       field('소개글','intro',true) + field('맨 아래 인사말','footer') + '</section>';
 
@@ -314,6 +314,7 @@
   /* ---------- save ---------- */
   function clean(){
     var d = JSON.parse(JSON.stringify(D));
+    delete d.subtitle; delete d.place;
     var trim = function(a){ return (a||[]).map(function(s){return String(s).trim()}).filter(Boolean) };
     d.common = d.common.map(function(g){ return { group:(g.group||'').trim(), items:trim(g.items) } })
       .filter(function(g){ return g.group || g.items.length });

@@ -114,9 +114,8 @@
   <header class="hero" id="hero">
     <div class="placeholder">단체사진 (images/group.jpg)</div>
     <div class="hero-text">
-      <div class="eyebrow" id="subtitle"></div>
       <h1 id="title"></h1>
-      <div class="meta"><span class="chip" id="date"></span><span class="chip" id="place"></span></div>
+      <div class="meta"><span class="chip" id="date"></span></div>
     </div>
     <svg class="wave" viewBox="0 0 430 40" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 22 C 70 4, 140 4, 215 20 S 360 38, 430 16 L430 40 L0 40 Z" fill="#f7f1e7"/>
@@ -175,9 +174,8 @@
   M.verse = M.verse || {}; M.common = M.common || []; M.members = M.members || [];
 
   $('title').textContent = M.title;
-  $('subtitle').textContent = M.subtitle;
-  $('date').textContent = M.date;
-  $('place').textContent = M.place;
+  $('date').textContent = M.date || '';
+  if (!M.date) $('date').hidden = true;
   $('verse').textContent = M.verse.text ? '“' + M.verse.text + '”' : '';
   $('verse-ref').textContent = M.verse.ref || '';
   if (!M.verse.text && !M.verse.ref) document.querySelector('.verse').hidden = true;
