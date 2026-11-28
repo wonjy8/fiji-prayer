@@ -1,0 +1,439 @@
+// 상단 포스터 편집기 (관리자 페이지)
+// ctx: { get, set, data, photos, setPhoto, changed, toast }
+(function () {
+  var LABEL = { text: '텍스트', image: '이미지', rect: '사각형', ellipse: '원', line: '선' };
+  var MAX_LEN = 1450000; // DB 한 장 제한(1.5MB)보다 조금 작게
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function get(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+
+  function loadImg(url) {
+    return new Promise(function (res, rej) {
+      var i = new Image();
+      i.onload = function () { res(i); };
+      i.onerror = function () { rej(new Error('img')); };
+      i.src = url;
+    });
+  }
+  function svgSize(t, i) {
+    var m = t.match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i);
+    if (m && +m[1] > 0 && +m[2] > 0) return [+m[1], +m[2]];
+    return [i.naturalWidth || 300, i.naturalHeight || 300];
+  }
+  // SVG는 그대로, 투명 배경이 있을 수 있는 PNG/WebP/GIF는 PNG로, 나머지는 JPEG로 줄여서 저장
+  function readImage(f) {
+    var isSvg = /svg/i.test(f.type) || /\.svg$/i.test(f.name);
+    if (isSvg) {
+      return f.text().then(function (t) {
+        if (!/<svg[\s>]/i.test(t)) throw new Error('img');
+        var url = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(t)));
+        if (url.length > MAX_LEN) throw new Error('too_big');
+        return loadImg(url).then(function (i) { var d = svgSize(t, i); return { url: url, nw: d[0], nh: d[1] }; });
+      });
+    }
+    var u = URL.createObjectURL(f);
+    return loadImg(u).then(function (img) {
+      URL.revokeObjectURL(u);
+      var alpha = /png|webp|gif|avif|heic/i.test(f.type), side = 1600;
+      for (var k = 0; k < 7; k++) {
+        var s = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * s));
+        c.height = Math.max(1, Math.round(img.naturalHeight * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var url = alpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85);
+        if (url.length < MAX_LEN) return { url: url, nw: c.width, nh: c.height };
+        side *= 0.75;
+      }
+      throw new Error('too_big');
+    }, function (e) { URL.revokeObjectURL(u); throw e; });
+  }
+
+  window.PosterEditor = function (root, ctx) {
+    var P = null, selId = null, hist = [], histT = null, drag = null, fileMode = 'new';
+
+    root.innerHTML =
+      '<section class="sec pe-sec"><h2>상단 포스터</h2>' +
+      '<p class="desc">요소를 눌러 선택하고 끌어서 옮겨요. 흰 점을 끌면 크기가 바뀌어요. 글자·색·자르기는 아래에서 바꿔요.</p>' +
+      '<div class="pe-tools">' +
+        '<button data-add="text">＋ 텍스트</button><button data-add="image">＋ 이미지</button>' +
+        '<button data-add="group">＋ 단체사진</button><button data-add="rect">＋ 사각형</button>' +
+        '<button data-add="ellipse">＋ 원</button><button data-add="line">＋ 선</button>' +
+      '</div>' +
+      '<div class="pe-stage"><div class="pe-canvas"></div>' +
+        '<div class="pe-gx" hidden></div><div class="pe-gy" hidden></div>' +
+        '<div class="pe-sel" hidden><i data-h="e"></i><i data-h="s"></i><i data-h="se"></i></div>' +
+      '</div>' +
+      '<div class="pe-bar"><button data-op="undo">↶ 되돌리기</button>' +
+        '<label>포스터 길이<input type="range" min="60" max="320" step="1" data-ph></label>' +
+        '<button data-op="reset">처음 디자인으로</button></div>' +
+      '<div class="pe-props"></div></section>' +
+      '<input type="file" accept="image/*,.svg" hidden>';
+
+    function q(s) { return root.querySelector(s); }
+    var canvas = q('.pe-canvas'), stage = q('.pe-stage'), sel = q('.pe-sel'), gx = q('.pe-gx'), gy = q('.pe-gy'),
+      props = q('.pe-props'), fileIn = q('input[type=file]'), hIn = q('[data-ph]');
+
+    function opts() { return { photos: ctx.photos(), data: ctx.data(), editing: true }; }
+    function find(id) { return P.els.filter(function (e) { return e.id === id; })[0]; }
+    function nodeOf(id) { return canvas.querySelector('.pe[data-id="' + CSS.escape(id) + '"]'); }
+    function U() { return canvas.clientWidth / 100; }
+    function hOf(el) { var n = nodeOf(el.id); return n ? n.offsetHeight / U() : (el.h || 0); }
+
+    function draw() { Poster.render(canvas, P, opts()); hIn.value = P.h; updateSel(); }
+    function repaint(el, o) { var n = nodeOf(el.id); if (n) Poster.paint(n, el, o || opts()); updateSel(); }
+
+    function updateSel() {
+      var el = selId && find(selId), n = el && nodeOf(el.id);
+      if (!n) { sel.hidden = true; return; }
+      var u = U();
+      sel.hidden = false;
+      sel.style.left = el.x * u + 'px'; sel.style.top = el.y * u + 'px';
+      sel.style.width = n.offsetWidth + 'px'; sel.style.height = n.offsetHeight + 'px';
+      sel.style.transform = el.rot ? 'rotate(' + el.rot + 'deg)' : '';
+      var hs = { text: 'e se', image: el.crop ? 'se' : 'e s se', rect: 'e s se', ellipse: 'e s se', line: 'e' }[el.type];
+      sel.className = 'pe-sel ' + hs.split(' ').map(function (h) { return 'h-' + h; }).join(' ');
+    }
+
+    function select(id) { selId = id; updateSel(); renderProps(); }
+
+    /* ---------- 되돌리기 ---------- */
+    function pushHist() {
+      var s = JSON.stringify(P);
+      if (hist[hist.length - 1] !== s) { hist.push(s); if (hist.length > 100) hist.shift(); }
+    }
+    function changed() { ctx.changed(); clearTimeout(histT); histT = setTimeout(pushHist, 300); }
+    function undo() {
+      clearTimeout(histT); pushHist();
+      if (hist.length < 2) { ctx.toast('더 되돌릴 게 없어요'); return; }
+      hist.pop(); P = JSON.parse(hist[hist.length - 1]); ctx.set(P);
+      if (selId && !find(selId)) selId = null;
+      draw(); renderProps(); ctx.changed();
+    }
+
+    /* ---------- 끌기 / 크기 ---------- */
+    function best(vals, lines, thr) {
+      var r = null;
+      vals.forEach(function (v) {
+        lines.forEach(function (l) {
+          var d = l - v;
+          if (Math.abs(d) < thr && (!r || Math.abs(d) < Math.abs(r.d))) r = { d: d, line: l };
+        });
+      });
+      return r;
+    }
+    function snap(el) {
+      var u = U(), thr = 6 / u, h = hOf(el), xs = [50], ys = [P.h / 2];
+      P.els.forEach(function (o) {
+        if (o.id === el.id) return;
+        var n = nodeOf(o.id); if (!n || n.style.display === 'none') return;
+        var oh = n.offsetHeight / u;
+        xs.push(o.x, o.x + o.w / 2, o.x + o.w); ys.push(o.y, o.y + oh / 2, o.y + oh);
+      });
+      var bx = el.rot ? null : best([el.x, el.x + el.w / 2, el.x + el.w], xs, thr);
+      var by = el.rot ? null : best([el.y, el.y + h / 2, el.y + h], ys, thr);
+      if (bx) { el.x = r2(el.x + bx.d); gx.style.left = bx.line * u + 'px'; }
+      if (by) { el.y = r2(el.y + by.d); gy.style.top = by.line * u + 'px'; }
+      gx.hidden = !bx; gy.hidden = !by;
+    }
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      var h = e.target.closest('.pe-sel i'), n = e.target.closest('.pe-canvas .pe'), el;
+      if (h) el = find(selId);
+      else if (n) { if (n.dataset.id !== selId) select(n.dataset.id); el = find(selId); }
+      else { select(null); return; }
+      if (!el) return;
+      drag = { mode: h ? h.dataset.h : 'move', el: el, sx: e.clientX, sy: e.clientY,
+        o: JSON.parse(JSON.stringify(el)), oh: hOf(el), opts: opts() };
+      e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var u = U(), dx = (e.clientX - drag.sx) / u, dy = (e.clientY - drag.sy) / u, el = drag.el, o = drag.o, k;
+      if (!drag.moved && Math.abs(dx) * u < 3 && Math.abs(dy) * u < 3) return;
+      drag.moved = true;
+      if (drag.mode === 'move') { el.x = r1(o.x + dx); el.y = r1(o.y + dy); snap(el); }
+      else if (drag.mode === 'e') el.w = Math.max(2, r1(o.w + dx));
+      else if (drag.mode === 's') el.h = Math.max(1, r1(o.h + dy));
+      else if (drag.mode === 'se') {
+        if (el.type === 'text') { k = Math.max(0.1, (o.w + dx) / o.w); el.w = r1(o.w * k); el.size = r2(o.size * k); }
+        else if (el.type === 'image') { k = Math.max(0.05, (o.w + dx) / o.w); el.w = r1(o.w * k); el.h = r1(o.h * k); }
+        else { el.w = Math.max(1, r1(o.w + dx)); el.h = Math.max(1, r1(o.h + dy)); }
+      }
+      repaint(el, drag.opts);
+    });
+    function endDrag() {
+      if (!drag) return;
+      var moved = drag.moved; drag = null; gx.hidden = gy.hidden = true;
+      if (moved) { changed(); renderProps(); }
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('dblclick', function (e) {
+      var n = e.target.closest('.pe-canvas .pe'); if (!n) return;
+      var el = find(n.dataset.id);
+      if (el && el.type === 'text') { var t = props.querySelector('textarea'); if (t) { t.focus(); t.select(); } }
+      if (el && el.type === 'image') openCrop(el);
+    });
+    if (window.ResizeObserver) new ResizeObserver(updateSel).observe(canvas);
+
+    /* ---------- 요소 추가 ---------- */
+    function viewY(hh) {
+      var r = canvas.getBoundingClientRect(), u = U();
+      var top = Math.max(0, -r.top), bot = Math.min(r.height, innerHeight - r.top);
+      var mid = bot > top ? (top + bot) / 2 / u : P.h / 2;
+      return r1(clamp(mid - hh / 2, 0, Math.max(0, P.h - hh)));
+    }
+    function add(el) {
+      el.id = Poster.uid(); el.rot = 0; el.opacity = 1;
+      P.els.push(el); draw(); select(el.id); changed();
+    }
+    q('.pe-tools').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-add]'); if (!b) return;
+      var t = b.dataset.add, C = Poster.COLORS;
+      if (t === 'text') {
+        add({ type: 'text', text: '텍스트를 입력하세요', x: 10, y: viewY(6), w: 80, size: 5, weight: 800, color: C[0], font: 'sans', align: 'left', ls: 0, lh: 1.3 });
+        var ta = props.querySelector('textarea'); if (ta) { ta.focus(); ta.select(); }
+      }
+      else if (t === 'image') { fileMode = 'new'; fileIn.click(); }
+      else if (t === 'group') add({ type: 'image', src: 'photo:group', x: 8.5, y: viewY(62.25), w: 83, h: 62.25, fit: 'cover', radius: 0 });
+      else if (t === 'rect') add({ type: 'rect', x: 30, y: viewY(25), w: 40, h: 25, fill: C[1], stroke: '', sw: 0, radius: 0 });
+      else if (t === 'ellipse') add({ type: 'ellipse', x: 35, y: viewY(30), w: 30, h: 30, fill: C[0], stroke: '', sw: 0 });
+      else if (t === 'line') add({ type: 'line', x: 10, y: viewY(1), w: 80, sw: 0.4, stroke: C[0] });
+    });
+
+    fileIn.addEventListener('change', function () {
+      var f = this.files[0]; this.value = '';
+      if (!f) return;
+      readImage(f).then(function (r) {
+        var pid = 'el:' + Poster.uid(), el = fileMode === 'replace' && find(selId);
+        ctx.setPhoto(pid, r.url);
+        if (el && el.type === 'image') {
+          el.src = 'photo:' + pid; el.nw = r.nw; el.nh = r.nh; delete el.crop;
+          el.h = r1(el.w * r.nh / r.nw); el.fit = 'contain';
+          draw(); renderProps(); changed();
+        } else {
+          var w = 60, h = w * r.nh / r.nw;
+          if (h > 90) { w = w * 90 / h; h = 90; }
+          add({ type: 'image', src: 'photo:' + pid, x: r1((100 - w) / 2), y: viewY(h), w: r1(w), h: r1(h), fit: 'contain', radius: 0, nw: r.nw, nh: r.nh });
+        }
+      }).catch(function (e) {
+        ctx.toast(e.message === 'too_big' ? '이미지가 너무 커요. 더 작은 파일로 해주세요' : '이미지를 읽지 못했어요');
+      });
+    });
+
+    /* ---------- 자르기 ---------- */
+    function openCrop(el) {
+      var url = el.type === 'image' && nodeOf(el.id) && (nodeOf(el.id).querySelector('img') || {}).src;
+      if (!url) { ctx.toast('먼저 이미지를 넣어주세요'); return; }
+      var m = document.createElement('div');
+      m.className = 'pe-crop';
+      m.innerHTML = '<div class="pc-box"><div class="pc-title">이미지 자르기</div>' +
+        '<div class="pc-wrap"><img alt=""><div class="pc-rect"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div>' +
+        '<div class="pc-ratios"><button data-r="0" class="on">자유</button><button data-r="1">1:1</button>' +
+        '<button data-r="1.3333">4:3</button><button data-r="0.75">3:4</button><button data-r="1.7778">16:9</button></div>' +
+        '<div class="pc-btns"><button data-a="cancel">취소</button><button data-a="full">자르기 없음</button><button data-a="ok" class="pri">적용</button></div></div>';
+      document.body.appendChild(m);
+      var img = m.querySelector('img'), wrap = m.querySelector('.pc-wrap'), rect = m.querySelector('.pc-rect');
+      var c = el.crop ? { x: el.crop.x, y: el.crop.y, w: el.crop.w, h: el.crop.h } : { x: 0, y: 0, w: 1, h: 1 }, ratio = 0, d = null;
+      function show() {
+        rect.style.left = c.x * 100 + '%'; rect.style.top = c.y * 100 + '%';
+        rect.style.width = c.w * 100 + '%'; rect.style.height = c.h * 100 + '%';
+      }
+      function aspect() { return wrap.clientWidth / wrap.clientHeight; } // 원본 가로/세로 비
+      function setRatio(r) {
+        ratio = r;
+        m.querySelectorAll('[data-r]').forEach(function (b) { b.classList.toggle('on', +b.dataset.r === r); });
+        if (!r) return;
+        var w = 1, h = aspect() / r;
+        if (h > 1) { h = 1; w = r / aspect(); }
+        c = { x: (1 - w) / 2, y: (1 - h) / 2, w: w, h: h }; show();
+      }
+      img.onload = show;
+      img.src = url;
+      wrap.addEventListener('pointerdown', function (e) {
+        var cn = e.target.closest('[data-c]');
+        if (!cn && !e.target.closest('.pc-rect')) return;
+        d = { mode: cn ? cn.dataset.c : 'move', sx: e.clientX, sy: e.clientY, o: { x: c.x, y: c.y, w: c.w, h: c.h } };
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault();
+      });
+      wrap.addEventListener('pointermove', function (e) {
+        if (!d) return;
+        var dx = (e.clientX - d.sx) / wrap.clientWidth, dy = (e.clientY - d.sy) / wrap.clientHeight, o = d.o, M = 0.03;
+        if (d.mode === 'move') { c.x = clamp(o.x + dx, 0, 1 - o.w); c.y = clamp(o.y + dy, 0, 1 - o.h); show(); return; }
+        var L = o.x, T = o.y, R = o.x + o.w, B = o.y + o.h, v = d.mode[0], hz = d.mode[1];
+        if (hz === 'w') L = clamp(L + dx, 0, R - M); else R = clamp(R + dx, L + M, 1);
+        if (v === 'n') T = clamp(T + dy, 0, B - M); else B = clamp(B + dy, T + M, 1);
+        if (ratio) {
+          var w = R - L, h = w * aspect() / ratio;
+          var room = v === 'n' ? B : 1 - T;
+          if (h > room) { h = room; w = h * ratio / aspect(); if (hz === 'w') L = R - w; else R = L + w; }
+          if (v === 'n') T = B - h; else B = T + h;
+        }
+        c = { x: L, y: T, w: R - L, h: B - T }; show();
+      });
+      wrap.addEventListener('pointerup', function () { d = null; });
+      m.addEventListener('click', function (e) {
+        var r = e.target.closest('[data-r]'); if (r) { setRatio(+r.dataset.r); return; }
+        var a = e.target.closest('[data-a]'); if (!a) return;
+        if (a.dataset.a === 'full') { c = { x: 0, y: 0, w: 1, h: 1 }; setRatio(0); show(); return; }
+        if (a.dataset.a === 'ok') {
+          var full = c.x < 0.002 && c.y < 0.002 && c.w > 0.996 && c.h > 0.996;
+          var asp = aspect();
+          if (full) { delete el.crop; el.h = r1(el.w / asp); el.fit = 'contain'; }
+          else {
+            el.crop = { x: +c.x.toFixed(4), y: +c.y.toFixed(4), w: +c.w.toFixed(4), h: +c.h.toFixed(4) };
+            el.h = r1(el.w * c.h / (c.w * asp));
+          }
+          draw(); renderProps(); changed();
+        }
+        m.remove();
+      });
+    }
+
+    /* ---------- 속성 패널 ---------- */
+    function renderProps() {
+      var el = selId && find(selId);
+      if (!el) { props.innerHTML = '<p class="pe-hint">요소를 눌러 선택하면 여기서 편집할 수 있어요. 키보드: 방향키 이동, Delete 삭제, ⌘/Ctrl+Z 되돌리기, ⌘/Ctrl+D 복제</p>'; return; }
+      function row(label, inner) { return '<div class="pp-row"><span>' + label + '</span><div class="pp-c">' + inner + '</div></div>'; }
+      function range(label, k, min, max, step) {
+        var v = el[k] == null ? 0 : el[k];
+        return '<label class="pp-row"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"><output>' + r2(v) + '</output></label>';
+      }
+      function seg(k, list) {
+        return '<div class="seg">' + list.map(function (o) {
+          return '<button data-k="' + k + '" data-v="' + o[0] + '"' + (String(el[k]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>';
+        }).join('') + '</div>';
+      }
+      function select(k, list) {
+        return '<select class="in" data-k="' + k + '">' + list.map(function (o) {
+          return '<option value="' + o[0] + '"' + (String(el[k]) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select>';
+      }
+      function colors(k, none) {
+        var cur = el[k] || '';
+        return (none ? '<button class="sw none' + (!cur ? ' on' : '') + '" data-k="' + k + '" data-v="" title="없음"></button>' : '') +
+          Poster.COLORS.map(function (c) {
+            return '<button class="sw' + (cur.toLowerCase() === c ? ' on' : '') + '" style="background:' + c + '" data-k="' + k + '" data-v="' + c + '"></button>';
+          }).join('') +
+          '<input type="color" data-k="' + k + '" value="' + (/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff') + '" title="다른 색">';
+      }
+      function num(k, label) {
+        return '<label class="pp-num"><span>' + label + '</span><input type="number" step="0.1" data-k="' + k + '" value="' + r1(el[k] || 0) + '"></label>';
+      }
+      function op(o, label, cls) { return '<button data-op="' + o + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '</button>'; }
+
+      var h = '<div class="pp-head"><b>' + LABEL[el.type] + '</b><span class="pp-ops">' +
+        op('front', '맨 앞') + op('fwd', '앞으로') + op('back', '뒤로') + op('bottom', '맨 뒤') + op('dup', '복제') + op('del', '삭제', 'danger') + '</span></div>';
+
+      if (el.type === 'text') {
+        if (el.bind) h += '<div class="pp-note">기본 정보의 <b>' + Poster.BINDS[el.bind] + '</b> 내용이 그대로 표시돼요.' + op('unbind', '직접 입력으로 바꾸기') + '</div>';
+        else h += row('내용', '<textarea class="in" rows="2" data-k="text">' + esc(el.text) + '</textarea>');
+        var F = Poster.FONTS;
+        h += row('글꼴', select('font', Object.keys(F).map(function (k) { return [k, F[k].label]; })) +
+          select('weight', [[300, '얇게'], [400, '보통'], [600, '약간 굵게'], [800, '굵게'], [900, '아주 굵게']]));
+        h += range('크기', 'size', 1, 24, 0.05);
+        h += row('색', colors('color', false));
+        h += row('정렬', seg('align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']]));
+        h += range('자간', 'ls', -10, 60, 1) + range('줄 간격', 'lh', 0.8, 2.5, 0.05);
+      }
+      if (el.type === 'image') {
+        h += row('이미지', '<button class="pp-btn" data-op="replace">이미지 바꾸기</button><button class="pp-btn" data-op="crop">✂ 자르기</button>' +
+          (el.crop ? '<button class="pp-btn" data-op="uncrop">자르기 취소</button>' : ''));
+        if (!el.crop) h += row('맞춤', seg('fit', [['contain', '전체 보이기'], ['cover', '꽉 채우기']]));
+        h += range('모서리', 'radius', 0, 50, 0.1);
+      }
+      if (el.type === 'rect' || el.type === 'ellipse') {
+        h += row('채우기', colors('fill', true)) + row('테두리', colors('stroke', true)) + range('테두리 두께', 'sw', 0, 5, 0.05);
+        if (el.type === 'rect') h += range('모서리', 'radius', 0, 50, 0.1);
+      }
+      if (el.type === 'line') h += row('색', colors('stroke', false)) + range('두께', 'sw', 0.1, 5, 0.05);
+      h += range('회전', 'rot', -180, 180, 1) + range('투명도', 'opacity', 0, 1, 0.01);
+      h += row('위치', '<div class="pp-nums">' + num('x', 'X') + num('y', 'Y') + num('w', '너비') +
+        (el.type === 'text' || el.type === 'line' ? '' : num('h', '높이')) + '</div>');
+      props.innerHTML = h;
+      var ta = props.querySelector('textarea'); if (ta) grow(ta);
+    }
+    function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+
+    props.addEventListener('input', function (e) {
+      var t = e.target, k = t.dataset.k, el = find(selId);
+      if (!k || !el) return;
+      var v = t.value;
+      if (t.type === 'range' || t.type === 'number' || k === 'weight') { v = parseFloat(v); if (isNaN(v)) return; }
+      el[k] = v;
+      if (t.type === 'range' && t.nextElementSibling) t.nextElementSibling.textContent = r2(v);
+      if (t.tagName === 'TEXTAREA') grow(t);
+      if (t.type === 'color') props.querySelectorAll('.sw[data-k="' + k + '"]').forEach(function (s) { s.classList.remove('on'); });
+      if (k === 'stroke' && v && !el.sw && el.type !== 'line') el.sw = 0.4;
+      repaint(el); changed();
+    });
+    props.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var el = find(selId); if (!el) return;
+      if (b.dataset.k) {
+        el[b.dataset.k] = b.dataset.v;
+        if (b.dataset.k === 'stroke' && b.dataset.v && !el.sw && el.type !== 'line') el.sw = 0.4;
+        repaint(el); renderProps(); changed(); return;
+      }
+      var o = b.dataset.op, i = P.els.indexOf(el), a = P.els;
+      if (o === 'front') { a.splice(i, 1); a.push(el); }
+      else if (o === 'bottom') { a.splice(i, 1); a.unshift(el); }
+      else if (o === 'fwd' && i < a.length - 1) { a[i] = a[i + 1]; a[i + 1] = el; }
+      else if (o === 'back' && i > 0) { a[i] = a[i - 1]; a[i - 1] = el; }
+      else if (o === 'dup') {
+        var c = JSON.parse(JSON.stringify(el)); delete c.bind;
+        if (el.bind) c.text = get(ctx.data(), el.bind) || '';
+        c.x = r1(c.x + 3); c.y = r1(c.y + 3); add(c); return;
+      }
+      else if (o === 'del') { a.splice(i, 1); selId = null; }
+      else if (o === 'unbind') { el.text = get(ctx.data(), el.bind) || ''; delete el.bind; }
+      else if (o === 'replace') { fileMode = 'replace'; fileIn.click(); return; }
+      else if (o === 'crop') { openCrop(el); return; }
+      else if (o === 'uncrop') {
+        var asp = (el.w / el.h) * (el.crop.h / el.crop.w); // 원본 가로/세로 비
+        delete el.crop; el.h = r1(el.w / asp); el.fit = 'contain';
+      }
+      else return;
+      draw(); renderProps(); changed();
+    });
+
+    q('.pe-bar').addEventListener('click', function (e) {
+      var o = (e.target.closest('[data-op]') || {}).dataset; if (!o) return;
+      if (o.op === 'undo') undo();
+      if (o.op === 'reset' && confirm('포스터를 처음 디자인으로 되돌릴까요? 저장하기 전에는 ‘되돌리기’로 다시 살릴 수 있어요.')) {
+        P = Poster.defaults(); ctx.set(P); selId = null; draw(); renderProps(); changed();
+      }
+    });
+    hIn.addEventListener('input', function () { P.h = +hIn.value; draw(); changed(); });
+
+    document.addEventListener('keydown', function (e) {
+      if (!P || root.closest('[hidden]') || document.querySelector('.pe-crop')) return;
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      var el = selId && find(selId); if (!el) return;
+      var st = e.shiftKey ? 2 : 0.5;
+      if (e.key === 'ArrowLeft') el.x = r1(el.x - st);
+      else if (e.key === 'ArrowRight') el.x = r1(el.x + st);
+      else if (e.key === 'ArrowUp') el.y = r1(el.y - st);
+      else if (e.key === 'ArrowDown') el.y = r1(el.y + st);
+      else if (e.key === 'Delete' || e.key === 'Backspace') { P.els.splice(P.els.indexOf(el), 1); selId = null; draw(); renderProps(); changed(); e.preventDefault(); return; }
+      else if (e.key === 'Escape') { select(null); return; }
+      else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); props.querySelector('[data-op="dup"]').click(); return; }
+      else return;
+      e.preventDefault(); repaint(el); changed();
+    });
+
+    return {
+      load: function (p) { P = p; hist = [JSON.stringify(P)]; selId = null; draw(); renderProps(); },
+      refresh: function () { if (P) draw(); },
+    };
+  };
+})();
