@@ -333,6 +333,8 @@
   function render(){
     var gp = photoOf('group');
     var h = '', side = '';
+    h += '<section class="sec"><h2>문구</h2><p class="desc">포스터 아래 소개글과 페이지 맨 아래 인사말이에요</p>'+
+      field('소개글','intro',true) + field('맨 아래 인사말','footer',true) + '</section>';
     side += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
       '<div class="group-photo" data-act="photo" data-id="group">'+(gp?'<img src="'+gp+'" alt="">':'눌러서 사진 올리기')+'</div>'+
       (gp?'<div class="photo-actions"><button data-act="photo" data-id="group">사진 변경</button><button class="rm" data-act="photo-rm" data-id="group">사진 삭제</button></div>':'')+

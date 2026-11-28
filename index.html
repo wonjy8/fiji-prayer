@@ -34,7 +34,7 @@
   /* ── Poster hero (poster.js가 그림) ── */
   .hero{min-height:200px}
 
-  .intro{margin:6px 22px 0;padding:22px var(--inset) 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .intro{margin:6px 22px 0;padding:22px var(--inset);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted);white-space:pre-line}
 
   /* ── Tabs ── */
   /* 하단 고정 탭 바 */
@@ -60,11 +60,9 @@
   .group{margin-top:20px}
   .group-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--cream);
     letter-spacing:.02em;margin:0 4px 10px}
-  .group-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
   #panel-common .group{margin-top:28px}
   #panel-common .group-title{font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:32px;font-weight:400;
     line-height:1.2;letter-spacing:0;margin:0 4px 12px;gap:10px}
-  #panel-common .group-title::before{width:8px;height:8px;flex:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
   .prayer{display:flex;gap:12px;padding:14px 0;font-size:15.5px;border-bottom:1px solid var(--line)}
   .prayer:last-child{border-bottom:0}
@@ -104,7 +102,7 @@
     color:var(--cream);padding:12px;border-radius:12px;cursor:pointer;font-weight:700}
   #prev{text-align:left;padding-left:16px} #next{text-align:right;padding-right:16px}
 
-  footer{text-align:center;padding:12px 20px calc(48px + 74px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
+  footer{white-space:pre-line;text-align:center;padding:12px 20px calc(48px + 74px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
   @media (min-width:768px){:root{--w:560px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
