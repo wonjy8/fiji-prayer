@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a52">
+<title>피지 단기선교 기도제목</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ocean:#0b3a52; --ocean-2:#12607a; --teal:#1c8c95; --lagoon:#d9f0ee;
+    --sand:#f7f1e7; --paper:#fffdf9; --ink:#1d2a30; --muted:#6b7a80;
+    --coral:#e8735a; --line:#eae2d4;
+    --w:430px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    background:#e6ded1; color:var(--ink); line-height:1.6;
+    word-break:keep-all; -webkit-font-smoothing:antialiased;
+  }
+  /* 고정 폭 판 */
+  .app{max-width:var(--w);margin:0 auto;min-height:100vh;background:var(--sand);position:relative;overflow-x:hidden;box-shadow:0 0 40px rgba(0,0,0,.08)}
+
+  /* ── Hero ── */
+  .hero{position:relative;height:440px;color:#fff;overflow:hidden;
+    background:linear-gradient(165deg,#1c8c95 0%,#12607a 45%,#0b3a52 100%)}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(11,58,82,.15) 0%,rgba(11,58,82,0) 35%,rgba(11,58,82,.85) 100%)}
+  .hero .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:13px;opacity:.55;letter-spacing:.02em;padding-bottom:120px}
+  .hero-text{position:absolute;left:24px;right:24px;bottom:56px;z-index:2}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:600}
+  .hero h1{font-size:34px;line-height:1.2;font-weight:800;margin:6px 0 10px;letter-spacing:-.02em}
+  .meta{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12.5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.18);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25)}
+  .wave{position:absolute;left:0;right:0;bottom:-1px;z-index:3;display:block;width:100%;height:40px}
+
+  /* ── Verse ── */
+  .verse{margin:-4px 20px 0;padding:22px 22px 20px;background:var(--paper);border-radius:18px;
+    position:relative;z-index:4;box-shadow:0 8px 24px rgba(11,58,82,.08);text-align:center}
+  .verse p{font-size:15.5px;font-weight:500;color:var(--ocean)}
+  .verse cite{display:block;margin-top:8px;font-style:normal;font-size:12.5px;color:var(--teal);font-weight:600}
+  .intro{margin:18px 24px 0;font-size:14px;color:var(--muted);text-align:center}
+
+  /* ── Tabs ── */
+  .tabs{position:sticky;top:0;z-index:10;margin-top:24px;padding:10px 20px;background:var(--sand)}
+  .tabs-inner{display:grid;grid-template-columns:1fr 1fr;background:#ebe3d5;border-radius:14px;padding:4px;position:relative}
+  .tab{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;
+    color:var(--muted);padding:11px 0;border-radius:11px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
+  .tab[aria-selected="true"]{color:var(--ocean)}
+  .tab-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:11px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+  .tabs[data-tab="team"] .tab-pill{transform:translateX(100%)}
+
+  .panel{padding:8px 20px 40px}
+  .panel[hidden]{display:none}
+
+  /* ── Common prayers ── */
+  .group{margin-top:18px}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--teal);
+    letter-spacing:.04em;margin:0 4px 10px}
+  .group-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral)}
+  .card{background:var(--paper);border-radius:16px;padding:6px 18px;box-shadow:0 2px 10px rgba(11,58,82,.05)}
+  .prayer{display:flex;gap:12px;padding:14px 0;font-size:15.5px;border-bottom:1px solid var(--line)}
+  .prayer:last-child{border-bottom:0}
+  .num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--lagoon);color:var(--ocean-2);
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+
+  /* ── Team grid ── */
+  .team-hint{font-size:13px;color:var(--muted);margin:14px 4px 14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px}
+  .member{appearance:none;border:0;background:none;font:inherit;color:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
+  .avatar{width:88px;height:88px;border-radius:50%;overflow:hidden;position:relative;flex:none;
+    background:linear-gradient(140deg,var(--teal),var(--ocean));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;
+    box-shadow:0 0 0 3px #fff,0 6px 16px rgba(11,58,82,.14);transition:transform .15s}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .member:active .avatar{transform:scale(.94)}
+  .m-name{font-size:15px;font-weight:700;line-height:1.2}
+  .m-role{font-size:12px;color:var(--muted);margin-top:-6px}
+
+  /* ── Detail sheet ── */
+  .sheet{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:var(--w);transform:translate(-50%,100%);
+    background:var(--sand);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    transition:transform .38s cubic-bezier(.3,.7,.2,1);visibility:hidden}
+  .sheet.open{transform:translate(-50%,0);visibility:visible}
+  .sheet-head{position:relative;padding:64px 24px 34px;text-align:center;color:#fff;
+    background:linear-gradient(165deg,#1c8c95 0%,#12607a 50%,#0b3a52 100%)}
+  .back{position:absolute;top:14px;left:12px;appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;
+    width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .sheet .avatar{width:120px;height:120px;margin:0 auto;font-size:40px;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.2)}
+  .sheet h2{font-size:26px;font-weight:800;margin-top:16px;letter-spacing:-.01em}
+  .sheet .role{font-size:13px;opacity:.85}
+  .sheet-body{padding:24px 20px 40px}
+  .sheet-body .group-title{margin-top:0}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+  .nav button{flex:1;appearance:none;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:14px;
+    color:var(--ocean);padding:12px;border-radius:12px;cursor:pointer;font-weight:600}
+  .nav button:disabled{opacity:.35}
+
+  footer{text-align:center;padding:12px 20px 48px;font-size:13.5px;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero" id="hero">
+    <div class="placeholder">단체사진 (images/group.jpg)</div>
+    <div class="hero-text">
+      <div class="eyebrow" id="subtitle"></div>
+      <h1 id="title"></h1>
+      <div class="meta"><span class="chip" id="date"></span><span class="chip" id="place"></span></div>
+    </div>
+    <svg class="wave" viewBox="0 0 430 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22 C 70 4, 140 4, 215 20 S 360 38, 430 16 L430 40 L0 40 Z" fill="#f7f1e7"/>
+    </svg>
+  </header>
+
+  <section class="verse"><p id="verse"></p><cite id="verse-ref"></cite></section>
+  <p class="intro" id="intro"></p>
+
+  <nav class="tabs" id="tabs" data-tab="common">
+    <div class="tabs-inner" role="tablist">
+      <span class="tab-pill" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-tab="common" aria-selected="true">공통 기도제목</button>
+      <button class="tab" role="tab" data-tab="team" aria-selected="false">팀원 기도제목</button>
+    </div>
+  </nav>
+
+  <section class="panel" id="panel-common"></section>
+  <section class="panel" id="panel-team" hidden>
+    <p class="team-hint">팀원을 누르면 개인 기도제목을 볼 수 있어요</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-head">
+    <button class="back" id="back" aria-label="뒤로">←</button>
+    <div class="avatar" id="s-avatar"></div>
+    <h2 id="s-name"></h2>
+    <div class="role" id="s-role"></div>
+  </div>
+  <div class="sheet-body">
+    <div class="group-title">기도제목</div>
+    <div class="card" id="s-prayers"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next">다음 →</button></div>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var M = window.MISSION, $ = function(id){return document.getElementById(id)}, openedInApp = false;
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  $('title').textContent = M.title;
+  $('subtitle').textContent = M.subtitle;
+  $('date').textContent = M.date;
+  $('place').textContent = M.place;
+  $('verse').textContent = '“' + M.verse.text + '”';
+  $('verse-ref').textContent = M.verse.ref;
+  $('intro').textContent = M.intro;
+  $('footer').textContent = M.footer;
+  document.title = M.title + ' 기도제목';
+
+  if (M.groupPhoto){
+    var img = new Image(); img.alt = '단체사진';
+    img.onload = function(){ $('hero').insertBefore(img, $('hero').firstChild); $('hero').querySelector('.placeholder').remove(); };
+    img.src = M.groupPhoto;
+  }
+
+  function list(items){
+    return items.map(function(t,i){return '<div class="prayer"><span class="num">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('');
+  }
+  $('panel-common').innerHTML = M.common.map(function(g){
+    return '<div class="group"><div class="group-title">'+esc(g.group)+'</div><div class="card">'+list(g.items)+'</div></div>';
+  }).join('');
+
+  function avatar(el, m){
+    el.textContent = m.name.charAt(m.name.length > 2 ? 1 : 0);
+    if (m.photo){
+      var i = new Image(); i.alt = m.name;
+      i.onload = function(){ el.textContent=''; el.appendChild(i); };
+      i.src = m.photo;
+    }
+  }
+  M.members.forEach(function(m){
+    var b = document.createElement('button'); b.className='member';
+    b.innerHTML = '<div class="avatar"></div><div class="m-name">'+esc(m.name)+'</div><div class="m-role">'+esc(m.role||'')+'</div>';
+    avatar(b.querySelector('.avatar'), m);
+    b.onclick = function(){ openedInApp = true; location.hash = 'm/' + m.id; };
+    $('grid').appendChild(b);
+  });
+
+  // tabs
+  function setTab(t){
+    $('tabs').dataset.tab = t;
+    document.querySelectorAll('.tab').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab===t) });
+    $('panel-common').hidden = t!=='common'; $('panel-team').hidden = t!=='team';
+  }
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick = function(){
+      setTab(b.dataset.tab);
+      var top = $('tabs').offsetTop;
+      if (window.scrollY > top) window.scrollTo({top:top, behavior:'smooth'});
+    };
+  });
+
+  // detail sheet (hash 기반: 휴대폰 뒤로가기 지원)
+  function show(idx){
+    var m = M.members[idx];
+    avatar($('s-avatar'), m);
+    $('s-name').textContent = m.name;
+    $('s-role').textContent = m.role || '';
+    $('s-prayers').innerHTML = list(m.prayers);
+    $('prev').disabled = idx===0; $('next').disabled = idx===M.members.length-1;
+    $('prev').onclick = function(){ location.replace('#m/' + M.members[idx-1].id); };
+    $('next').onclick = function(){ location.replace('#m/' + M.members[idx+1].id); };
+    $('sheet').scrollTop = 0;
+    $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function route(){
+    var h = location.hash.replace('#','');
+    if (h.indexOf('m/')===0){
+      var idx = M.members.findIndex(function(m){return m.id===h.slice(2)});
+      if (idx>-1){ setTab('team'); show(idx); return; }
+    }
+    $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  window.addEventListener('hashchange', route);
+  $('back').onclick = function(){
+    if (openedInApp) { openedInApp = false; history.back(); }
+    else { history.replaceState(null,'',location.pathname); route(); }
+  };
+  route();
+})();
+</script>
+</body>
+</html>
