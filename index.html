@@ -165,11 +165,10 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
   try {
-    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data'), loadCommon(), loadMembers(),
-      loadMemberDb().catch(function(){ return {}; })]);
+    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data'), loadCommon(), loadMembers()]);
     M = res[0][0].data;
     res[1].forEach(function(p){ P[p.id] = p.data; });
-    M.common = res[2]; M.members = res[3]; var DB = res[4];
+    M.common = res[2]; M.members = res[3];
   } catch (e) {
     document.querySelector('.app').classList.remove('loading');
     $('intro').textContent = '기도제목을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
@@ -196,8 +195,8 @@
     var n = m.name || '?';
     el.dataset.who = m.name;
     el.textContent = n.charAt(n.length > 2 ? 1 : 0);
-    // 멤버 DB 시트 사진 우선, 안 되면 관리자에서 올린 사진
-    var srcs = [DB[m.name], P['m:' + m.name]].filter(Boolean);
+    // 시트 사진 우선, 안 되면 관리자에서 올린 사진
+    var srcs = [m.photo, P['m:' + m.name]].filter(Boolean);
     (function next(){
       var src = srcs.shift(); if (!src) return;
       var i = new Image(); i.alt = n; i.referrerPolicy = 'no-referrer';

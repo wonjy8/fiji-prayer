@@ -11,12 +11,6 @@ window.SHEET = {
   url: "https://docs.google.com/spreadsheets/d/1dsAFMeyFM9exv12LMl0Z4WlUTrVVe5KVqi-1FC7sj2A/edit",
 };
 
-// 멤버 DB 시트: 이름 | 링크 | 사진  (사진 칸에 구글 드라이브 공유 링크나 이미지 주소)
-window.MEMBER_DB = {
-  id: "13NMhES6TekXvCaNGyksVp08TghDRm5C9K9psbJADN_4",
-  url: "https://docs.google.com/spreadsheets/d/13NMhES6TekXvCaNGyksVp08TghDRm5C9K9psbJADN_4/edit",
-  tab: "시트1",
-};
 
 function parseCsv(text) {
   var rows = [], row = [], cell = "", q = false;
@@ -37,8 +31,8 @@ function parseCsv(text) {
 }
 
 // 시트 탭 하나를 읽어서 머리줄을 뺀 행 배열로 돌려줌
-window.sheetRows = function (tab, id) {
-  var u = "https://docs.google.com/spreadsheets/d/" + (id || SHEET.id) +
+window.sheetRows = function (tab) {
+  var u = "https://docs.google.com/spreadsheets/d/" + SHEET.id +
     "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
   return fetch(u, { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("sheet_failed");
@@ -68,11 +62,12 @@ window.loadCommon = function () {
   });
 };
 
-// '팀원' 탭: 이름 | 역할 | 기도제목1 | 기도제목2 | ...
+// '팀원' 탭: 이름 | 역할 | 링크 | 사진 | 기도제목1 | 기도제목2 | ...
+// (링크는 시트 수식으로 만드는 개인 링크라 사이트에선 안 씀)
 window.loadMembers = function () {
   return sheetRows("팀원").then(function (rows) {
     return rows.filter(function (r) { return r[0]; }).map(function (r) {
-      return { id: r[0], name: r[0], role: r[1] || "", prayers: r.slice(2).filter(Boolean) };
+      return { id: r[0], name: r[0], role: r[1] || "", photo: photoUrl(r[3]), prayers: r.slice(4).filter(Boolean) };
     });
   });
 };
@@ -85,14 +80,6 @@ window.photoUrl = function (v) {
   return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600" : v;
 };
 
-// '멤버 DB' 시트: 이름 → 사진 주소
-window.loadMemberDb = function () {
-  return sheetRows(MEMBER_DB.tab, MEMBER_DB.id).then(function (rows) {
-    var out = {};
-    rows.forEach(function (r) { var u = photoUrl(r[2]); if (r[0] && u) out[r[0]] = u; });
-    return out;
-  });
-};
 
 window.sbGet = function (path) {
   return fetch(SB.url + "/rest/v1/" + path, {
