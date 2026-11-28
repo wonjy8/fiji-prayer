@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#1c1b19">
 <title>피지 단기선교 기도제목</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preload" href="fonts/NanumSonPyeonJiCe.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* 나눔손글씨 손편지체 (자주 쓰는 한글 2,350자만 담은 파일) */
+  @font-face{font-family:"Nanum SonPyeonJiCe";src:url("fonts/NanumSonPyeonJiCe.woff2") format("woff2");font-display:swap}
   :root{
     --bg:#1c1b19; --card:#262522; --card-2:#2d2b28; --line:#36332e;
     --cream:#f3e7a9; --blue:#3f97d6; --blue-d:#1f5f93;
@@ -56,6 +59,10 @@
   .group-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--cream);
     letter-spacing:.02em;margin:0 4px 10px}
   .group-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  #panel-common .group{margin-top:28px}
+  #panel-common .group-title{font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:32px;font-weight:400;
+    line-height:1.2;letter-spacing:0;margin:0 4px 12px;gap:10px}
+  #panel-common .group-title::before{width:8px;height:8px;flex:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
   .prayer{display:flex;gap:12px;padding:14px 0;font-size:15.5px;border-bottom:1px solid var(--line)}
   .prayer:last-child{border-bottom:0}
