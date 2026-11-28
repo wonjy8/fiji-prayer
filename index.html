@@ -22,6 +22,8 @@
   }
   /* 고정 폭 판 */
   .app{max-width:var(--w);margin:0 auto;min-height:100vh;background:var(--sand);position:relative;overflow-x:hidden;box-shadow:0 0 40px rgba(0,0,0,.08)}
+  .app.loading .hero-text,.app.loading .verse,.app.loading .tabs,.app.loading .panel,.app.loading footer{opacity:0}
+  .hero-text,.verse,.tabs,.panel,footer{transition:opacity .4s}
 
   /* ── Hero ── */
   .hero{position:relative;height:440px;color:#fff;overflow:hidden;
@@ -108,7 +110,7 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app loading">
   <header class="hero" id="hero">
     <div class="placeholder">단체사진 (images/group.jpg)</div>
     <div class="hero-text">
@@ -155,41 +157,56 @@
   </div>
 </aside>
 
-<script src="data.js"></script>
+<script src="config.js"></script>
 <script>
-(function(){
-  var M = window.MISSION, $ = function(id){return document.getElementById(id)}, openedInApp = false;
+(async function(){
+  var M, P = {}, $ = function(id){return document.getElementById(id)}, openedInApp = false;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  try {
+    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data')]);
+    M = res[0][0].data;
+    res[1].forEach(function(p){ P[p.id] = p.data; });
+  } catch (e) {
+    document.querySelector('.app').classList.remove('loading');
+    $('intro').textContent = '기도제목을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+    return;
+  }
+  M.verse = M.verse || {}; M.common = M.common || []; M.members = M.members || [];
 
   $('title').textContent = M.title;
   $('subtitle').textContent = M.subtitle;
   $('date').textContent = M.date;
   $('place').textContent = M.place;
-  $('verse').textContent = '“' + M.verse.text + '”';
-  $('verse-ref').textContent = M.verse.ref;
-  $('intro').textContent = M.intro;
-  $('footer').textContent = M.footer;
+  $('verse').textContent = M.verse.text ? '“' + M.verse.text + '”' : '';
+  $('verse-ref').textContent = M.verse.ref || '';
+  if (!M.verse.text && !M.verse.ref) document.querySelector('.verse').hidden = true;
+  $('intro').textContent = M.intro || '';
+  $('footer').textContent = M.footer || '';
   document.title = M.title + ' 기도제목';
 
-  if (M.groupPhoto){
+  var ph = $('hero').querySelector('.placeholder'); ph.textContent = '';
+  if (P.group){
     var img = new Image(); img.alt = '단체사진';
-    img.onload = function(){ $('hero').insertBefore(img, $('hero').firstChild); $('hero').querySelector('.placeholder').remove(); };
-    img.src = M.groupPhoto;
+    img.onload = function(){ $('hero').insertBefore(img, $('hero').firstChild); ph.remove(); };
+    img.src = P.group;
   }
+  document.querySelector('.app').classList.remove('loading');
 
   function list(items){
-    return items.map(function(t,i){return '<div class="prayer"><span class="num">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('');
+    return (items||[]).filter(Boolean).map(function(t,i){return '<div class="prayer"><span class="num">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('');
   }
   $('panel-common').innerHTML = M.common.map(function(g){
     return '<div class="group"><div class="group-title">'+esc(g.group)+'</div><div class="card">'+list(g.items)+'</div></div>';
   }).join('');
 
   function avatar(el, m){
-    el.textContent = m.name.charAt(m.name.length > 2 ? 1 : 0);
-    if (m.photo){
-      var i = new Image(); i.alt = m.name;
+    var n = m.name || '?';
+    el.textContent = n.charAt(n.length > 2 ? 1 : 0);
+    if (P[m.id]){
+      var i = new Image(); i.alt = n;
       i.onload = function(){ el.textContent=''; el.appendChild(i); };
-      i.src = m.photo;
+      i.src = P[m.id];
     }
   }
   M.members.forEach(function(m){
