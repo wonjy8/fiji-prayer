@@ -51,6 +51,51 @@
     return src;
   }
 
+  /* ---------- SVG 색 바꾸기 ---------- */
+  var svgText = {}, svgWait = {}, recolored = {};
+  var HEX = /#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z_-])/gi;
+  function isSvg(url) { return /^data:image\/svg\+xml/i.test(url) || /\.svg(\?|#|$)/i.test(url); }
+  function normHex(h) { h = h.toLowerCase(); return h.length === 4 ? '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h; }
+  function isRef(t, off) { var p = t.slice(Math.max(0, off - 6), off); return /url\(\s*$|href=["']?$/i.test(p); }
+  function svgSync(url) {
+    if (svgText[url] != null) return svgText[url];
+    if (/^data:/i.test(url)) {
+      try {
+        var i = url.indexOf(','), d = url.slice(i + 1);
+        svgText[url] = /;base64/i.test(url.slice(0, i)) ? decodeURIComponent(escape(atob(d))) : decodeURIComponent(d);
+      } catch (e) { svgText[url] = ''; }
+      return svgText[url];
+    }
+    return null;
+  }
+  function svgLoad(url) {
+    var t = svgSync(url);
+    if (t != null) return Promise.resolve(t);
+    if (!svgWait[url]) svgWait[url] = fetch(url).then(function (r) { return r.text(); })
+      .then(function (x) { return (svgText[url] = x); }, function () { return (svgText[url] = ''); });
+    return svgWait[url];
+  }
+  // SVG 안에서 쓰인 색 목록 (#rrggbb, 나온 순서대로)
+  function svgColors(url) {
+    return svgLoad(url).then(function (t) {
+      var seen = {}, out = [];
+      t.replace(HEX, function (m, g, off) {
+        if (isRef(t, off)) return m;
+        var n = normHex(m); if (!seen[n]) { seen[n] = 1; out.push(n); }
+        return m;
+      });
+      return out;
+    });
+  }
+  function recolor(url, map) {
+    var key = JSON.stringify(map), c = recolored[url] || (recolored[url] = {});
+    if (c[key]) return c[key];
+    var t = svgSync(url);
+    var out = t.replace(HEX, function (m, g, off) { if (isRef(t, off)) return m; var n = normHex(m); return map[n] || m; });
+    return (c[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out));
+  }
+  function hasColors(el) { if (!el.colors) return false; for (var k in el.colors) if (el.colors[k]) return true; return false; }
+
   function textOf(el, data) {
     if (el.bind) { var v = get(data || {}, el.bind); return v == null ? '' : String(v); }
     return el.text || '';
@@ -79,11 +124,18 @@
       s.letterSpacing = (el.ls || 0) / 100 + 'em';
       s.lineHeight = el.lh || 1.3;
     } else if (el.type === 'image') {
-      var url = resolveSrc(el.src, opts), img = node.querySelector('img');
+      var url = resolveSrc(el.src, opts), img = node.querySelector('img'), waiting = false;
       s.borderRadius = (el.radius || 0) + u;
+      if (url && hasColors(el) && isSvg(url)) {
+        if (svgSync(url) == null) {
+          waiting = true;
+          svgLoad(url).then(function () { if (node.dataset.id === el.id) paint(node, el, opts); });
+        } else url = recolor(url, el.colors);
+      }
       if (url) {
         if (!img) { node.textContent = ''; img = document.createElement('img'); img.alt = ''; img.draggable = false; node.appendChild(img); }
         if (img.getAttribute('src') !== url) img.src = url;
+        img.style.visibility = waiting ? 'hidden' : '';
         var c = el.crop, is = img.style;
         if (c && c.w > 0 && c.h > 0) {
           // 자르기: 원본에서 c(0~1 비율) 영역만 상자에 꽉 차게
@@ -136,5 +188,5 @@
     '.poster .pe-empty{opacity:.45}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  window.Poster = { render: render, paint: paint, defaults: defaults, uid: uid, FONTS: FONTS, COLORS: COLORS, BINDS: BINDS };
+  window.Poster = { render: render, paint: paint, resolveSrc: resolveSrc, isSvg: isSvg, svgColors: svgColors, defaults: defaults, uid: uid, FONTS: FONTS, COLORS: COLORS, BINDS: BINDS };
 })();
