@@ -53,7 +53,7 @@
   }
 
   window.PosterEditor = function (root, ctx) {
-    var P = null, sels = [], multi = false, hist = [], histT = null, drag = null, fileMode = 'new';
+    var P = null, sels = [], multi = false, hist = [], fut = [], histT = null, drag = null, fileMode = 'new';
 
     root.innerHTML =
       '<section class="sec pe-sec"><h2>상단 포스터</h2>' +
@@ -68,7 +68,7 @@
         '<div class="pe-gx" hidden></div><div class="pe-gy" hidden></div>' +
         '<div class="pe-sels"></div><div class="pe-box" hidden></div>' +
       '</div>' +
-      '<div class="pe-bar"><button data-op="undo">↶ 되돌리기</button>' +
+      '<div class="pe-bar"><button data-op="undo" title="Ctrl/⌘+Z">↶ 되돌리기</button><button data-op="redo" title="Ctrl/⌘+Shift+Z">↷ 다시</button>' +
         '<label>포스터 길이<input type="range" min="60" max="320" step="1" data-ph></label>' +
         '<button data-op="reset">처음 디자인으로</button></div>' +
       '<div class="pe-props"></div></section>' +
@@ -118,17 +118,29 @@
     }
 
     /* ---------- 되돌리기 ---------- */
+    // 기록 한 칸 = 포스터 + (관리자 화면이 넘겨주는) 단체사진 상태
+    function snapshot() { return JSON.stringify({ p: P, x: ctx.snapExtra ? ctx.snapExtra() : null }); }
     function pushHist() {
-      var s = JSON.stringify(P);
-      if (hist[hist.length - 1] !== s) { hist.push(s); if (hist.length > 100) hist.shift(); }
+      var s = snapshot();
+      if (hist[hist.length - 1] !== s) { hist.push(s); fut = []; if (hist.length > 100) hist.shift(); }
     }
     function changed() { ctx.changed(); clearTimeout(histT); histT = setTimeout(pushHist, 300); }
+    function applySnap(s) {
+      var o = JSON.parse(s);
+      P = o.p; ctx.set(P);
+      if (ctx.restoreExtra) ctx.restoreExtra(o.x);
+      sels = sels.filter(find);
+      draw(); renderProps(); ctx.changed();
+    }
     function undo() {
       clearTimeout(histT); pushHist();
       if (hist.length < 2) { ctx.toast('더 되돌릴 게 없어요'); return; }
-      hist.pop(); P = JSON.parse(hist[hist.length - 1]); ctx.set(P);
-      sels = sels.filter(find);
-      draw(); renderProps(); ctx.changed();
+      fut.push(hist.pop()); applySnap(hist[hist.length - 1]);
+    }
+    function redo() {
+      clearTimeout(histT); pushHist();
+      if (!fut.length) { ctx.toast('다시 할 게 없어요'); return; }
+      var s = fut.pop(); hist.push(s); applySnap(s);
     }
 
     /* ---------- 끌기 / 크기 ---------- */
@@ -289,13 +301,37 @@
           el.src = 'photo:' + pid; el.nw = r.nw; el.nh = r.nh; delete el.crop;
           el.h = r1(el.w * r.nh / r.nw); el.fit = 'contain';
           draw(); renderProps(); changed();
-        } else {
-          var w = 60, h = w * r.nh / r.nw;
-          if (h > 90) { w = w * 90 / h; h = 90; }
-          add({ type: 'image', src: 'photo:' + pid, x: r1((100 - w) / 2), y: viewY(h), w: r1(w), h: r1(h), fit: 'contain', radius: 0, nw: r.nw, nh: r.nh });
-        }
-      }).catch(function (e) {
-        ctx.toast(e.message === 'too_big' ? '이미지가 너무 커요. 더 작은 파일로 해주세요' : '이미지를 읽지 못했어요');
+        } else placeImage(pid, r);
+      }).catch(imgErr);
+    });
+    function imgErr(e) { ctx.toast(e.message === 'too_big' ? '이미지가 너무 커요. 더 작은 파일로 해주세요' : '이미지를 읽지 못했어요'); }
+    // 새 이미지 요소 추가. cx, cy가 있으면 그 점을 가운데로
+    function placeImage(pid, r, cx, cy) {
+      var w = 60, h = w * r.nh / r.nw;
+      if (h > 90) { w = w * 90 / h; h = 90; }
+      var x = cx == null ? (100 - w) / 2 : cx - w / 2, y = cy == null ? viewY(h) : cy - h / 2;
+      add({ type: 'image', src: 'photo:' + pid, x: r1(x), y: r1(y), w: r1(w), h: r1(h), fit: 'contain', radius: 0, nw: r.nw, nh: r.nh });
+    }
+
+    /* ---------- 파일 끌어다 놓기 ---------- */
+    function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1; }
+    function isImg(f) { return /^image\//.test(f.type) || /\.svg$/i.test(f.name); }
+    stage.addEventListener('dragover', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; stage.classList.add('pe-drop');
+    });
+    stage.addEventListener('dragleave', function (e) { if (!stage.contains(e.relatedTarget)) stage.classList.remove('pe-drop'); });
+    stage.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); stage.classList.remove('pe-drop');
+      var files = Array.prototype.filter.call(e.dataTransfer.files, isImg);
+      if (!files.length) { ctx.toast('이미지 파일만 넣을 수 있어요'); return; }
+      var cr = canvas.getBoundingClientRect(), u = U(), px = (e.clientX - cr.left) / u, py = (e.clientY - cr.top) / u;
+      files.forEach(function (f, i) {
+        readImage(f).then(function (r) {
+          var pid = 'el:' + Poster.uid(); ctx.setPhoto(pid, r.url);
+          placeImage(pid, r, px + i * 4, py + i * 4);
+        }).catch(imgErr);
       });
     });
 
@@ -545,6 +581,7 @@
     q('.pe-bar').addEventListener('click', function (e) {
       var o = (e.target.closest('[data-op]') || {}).dataset; if (!o) return;
       if (o.op === 'undo') undo();
+      if (o.op === 'redo') redo();
       if (o.op === 'reset' && confirm('포스터를 처음 디자인으로 되돌릴까요? 저장하기 전에는 ‘되돌리기’로 다시 살릴 수 있어요.')) {
         P = Poster.defaults(); ctx.set(P); unbindAll(); sels = []; draw(); renderProps(); changed();
       }
@@ -556,8 +593,10 @@
       var tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       var mod = e.metaKey || e.ctrlKey;
-      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-      if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); select(P.els.map(function (x) { return x.id; })); return; }
+      // e.code를 써야 한글 입력 상태(ㅋ)에서도 단축키가 됨
+      if (mod && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+      if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+      if (mod && e.code === 'KeyA') { e.preventDefault(); select(P.els.map(function (x) { return x.id; })); return; }
       var els = selEls(); if (!els.length) return;
       var st = e.shiftKey ? 2 : 0.5, mx = 0, my = 0;
       if (e.key === 'ArrowLeft') mx = -st;
@@ -569,7 +608,7 @@
         sels = []; draw(); renderProps(); changed(); e.preventDefault(); return;
       }
       else if (e.key === 'Escape') { select(null); return; }
-      else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); var db = props.querySelector('[data-op="dup"]'); if (db) db.click(); return; }
+      else if (mod && e.code === 'KeyD') { e.preventDefault(); var db = props.querySelector('[data-op="dup"]'); if (db) db.click(); return; }
       else return;
       e.preventDefault();
       els.forEach(function (el) { el.x = r1(el.x + mx); el.y = r1(el.y + my); repaint(el); });
@@ -577,8 +616,10 @@
     });
 
     return {
-      load: function (p) { P = p; unbindAll(); hist = [JSON.stringify(P)]; sels = []; draw(); renderProps(); },
+      load: function (p) { P = p; unbindAll(); hist = [snapshot()]; fut = []; sels = []; draw(); renderProps(); },
+      record: function () { changed(); },
       refresh: function () { if (P) draw(); },
     };
   };
+  window.PosterEditor.readImage = readImage;
 })();

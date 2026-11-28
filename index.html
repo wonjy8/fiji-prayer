@@ -41,15 +41,14 @@
   .tabs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:calc(100% - 40px);max-width:340px;z-index:20}
   .tabs-inner{display:grid;grid-template-columns:1fr 1fr;padding:5px;position:relative;border-radius:999px;
-    background:rgba(28,27,25,.28);border:1px solid rgba(255,255,255,.14);
-    -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 36px rgba(0,0,0,.5)}
+    background:rgba(28,27,25,.4);border:1px solid rgba(255,255,255,.1);
+    -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+    box-shadow:0 8px 24px rgba(0,0,0,.3)}
   .tab{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:800;
     color:rgba(236,230,214,.7);padding:11px 0;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
   .tab[aria-selected="true"]{color:var(--cream)}
   .tab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;
-    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.28);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 12px rgba(0,0,0,.25);
+    background:rgba(255,255,255,.12);
     transition:transform .3s cubic-bezier(.3,.7,.2,1)}
   .tabs[data-tab="team"] .tab-pill{transform:translateX(100%)}
 
@@ -146,6 +145,10 @@
   </div>
 </aside>
 
+<script>
+  // 공유 화면에서는 Ctrl/⌘+S(페이지 저장) 막기
+  document.addEventListener('keydown', function(e){ if ((e.metaKey || e.ctrlKey) && e.code === 'KeyS') e.preventDefault(); });
+</script>
 <script src="config.js"></script>
 <script src="poster.js"></script>
 <script>

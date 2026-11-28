@@ -77,8 +77,10 @@
   .photo-actions button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ocean)}
   .photo-actions .rm{color:var(--danger)}
   .group-photo{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:pointer;
-    background:linear-gradient(165deg,#1c8c95,#0b3a52);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
-  .group-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    background:#1c1b19;color:#9a9384;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:12px;
+    outline:2px dashed transparent;outline-offset:-8px;transition:outline-color .15s}
+  .group-photo.drop{outline-color:#4aa3ff;background:#22303d}
+  .group-photo img{width:calc(100% + 24px);height:calc(100% + 24px);margin:-12px;object-fit:contain;display:block}
   .sub{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 0}
 
   .sheet-btn{display:block;text-align:center;padding:13px;border-radius:12px;background:#1e8e5a;color:#fff;
@@ -107,6 +109,8 @@
   .pe-stage{position:relative;border-radius:12px;user-select:none;-webkit-user-select:none;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),#1c1b19}
   .pe-canvas{border-radius:12px}
+  .pe-stage.pe-drop{outline:2px dashed #4aa3ff;outline-offset:4px}
+  .pe-stage.pe-drop::after{content:"여기에 놓으면 이미지가 추가돼요";position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#4aa3ff;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
   .pe-canvas .pe{cursor:move;touch-action:none}
   .pe-canvas .pe:hover{outline:1px dashed rgba(255,255,255,.35)}
   .pe-sel{position:absolute;outline:1.5px solid #4aa3ff;pointer-events:none;transform-origin:center}
@@ -234,8 +238,21 @@
     get: function(){ return D.poster }, set: function(p){ D.poster = p },
     data: function(){ return D }, photos: allPhotos,
     setPhoto: function(id, url){ PHOTO_CHANGES[id] = url },
-    changed: function(){ setDirty(true) }, toast: toast
+    changed: function(){ setDirty(true) }, toast: toast,
+    // 되돌리기에 단체사진도 포함: 바뀐 사진들을 GV에 모아두고 번호만 기록
+    snapExtra: function(){
+      var v = photoOf('group') || null, i = GV.indexOf(v);
+      if (i < 0) { GV.push(v); i = GV.length - 1; }
+      return i;
+    },
+    restoreExtra: function(i){
+      if (i == null || !(i in GV)) return;
+      var v = GV[i];
+      if (v === (PHOTOS.group || null)) delete PHOTO_CHANGES.group; else PHOTO_CHANGES.group = v;
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    }
   });
+  var GV = [];
   // 넓은 화면: 편집 옵션을 오른쪽 칸으로
   var PROPS = $('pe-root').querySelector('.pe-props'), WIDE = matchMedia('(min-width: 900px)');
   function placeProps(){
@@ -336,7 +353,7 @@
     h += '<section class="sec"><h2>문구</h2><p class="desc">포스터 아래 소개글과 페이지 맨 아래 인사말이에요</p>'+
       field('소개글','intro',true) + field('맨 아래 인사말','footer',true) + '</section>';
     side += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
-      '<div class="group-photo" data-act="photo" data-id="group">'+(gp?'<img src="'+gp+'" alt="">':'눌러서 사진 올리기')+'</div>'+
+      '<div class="group-photo" data-act="photo" data-id="group">'+(gp?'<img src="'+gp+'" alt="">':'눌러서 올리거나 사진을 끌어다 놓기')+'</div>'+
       (gp?'<div class="photo-actions"><button data-act="photo" data-id="group">사진 변경</button><button class="rm" data-act="photo-rm" data-id="group">사진 삭제</button></div>':'')+
       '</section>';
 
@@ -379,7 +396,7 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act, path = b.dataset.path, i = +b.dataset.i, focus = null;
     if (act === 'photo'){ photoTarget = b.dataset.id; $('file').value=''; $('file').click(); return; }
-    if (act === 'photo-rm'){ if (!confirm('사진을 삭제할까요?')) return; PHOTO_CHANGES[b.dataset.id] = null; }
+    if (act === 'photo-rm'){ if (!confirm('사진을 삭제할까요?')) return; PHOTO_CHANGES[b.dataset.id] = null; if (b.dataset.id === 'group') PE.record(); }
     else if (act === 'add-str'){ var a = getPath(path); a.push(''); focus = path+'.'+(a.length-1); }
     else if (act === 'add-group'){ D.common.push({group:'', items:['']}); focus = 'common.'+(D.common.length-1)+'.group'; }
     else if (act === 'add-member'){
@@ -403,11 +420,50 @@
 
   $('file').addEventListener('change', async function(){
     var f = this.files[0]; if (!f || !photoTarget) return;
+    if (photoTarget === 'group') return setGroup(f);
     try {
-      var url = await resize(f, photoTarget === 'group');
+      var url = await resize(f, false);
       PHOTO_CHANGES[photoTarget] = url;
       var y = window.scrollY; render(); window.scrollTo(0, y); setDirty(true); PE.refresh();
     } catch(e){ toast('사진을 읽지 못했어요. 다른 사진으로 해주세요'); }
+  });
+
+  // 단체사진: 투명 배경(PNG·SVG 등)은 그대로 유지
+  async function setGroup(f){
+    try {
+      var r = await PosterEditor.readImage(f);
+      PHOTO_CHANGES.group = r.url;
+      var y = window.scrollY; render(); window.scrollTo(0, y); setDirty(true); PE.refresh(); PE.record();
+    } catch(e){ toast(e.message === 'too_big' ? '사진이 너무 커요. 더 작은 파일로 해주세요' : '사진을 읽지 못했어요. 다른 사진으로 해주세요'); }
+  }
+
+  // 단체사진 칸에 파일 끌어다 놓기
+  function hasFiles(e){ return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1 }
+  $('layout').addEventListener('dragover', function(e){
+    var z = e.target.closest('.group-photo'); if (!z || !hasFiles(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('drop');
+  });
+  $('layout').addEventListener('dragleave', function(e){
+    var z = e.target.closest('.group-photo'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('drop');
+  });
+  $('layout').addEventListener('drop', function(e){
+    var z = e.target.closest('.group-photo'); if (!z || !hasFiles(e)) return;
+    e.preventDefault(); z.classList.remove('drop');
+    var f = Array.prototype.filter.call(e.dataTransfer.files, function(f){ return /^image\//.test(f.type) || /\.svg$/i.test(f.name) })[0];
+    if (!f) { toast('이미지 파일만 넣을 수 있어요'); return; }
+    setGroup(f);
+  });
+  // 다른 곳에 떨어뜨려도 브라우저가 파일을 열어버리지 않게
+  window.addEventListener('dragover', function(e){ if (hasFiles(e)) e.preventDefault() });
+  window.addEventListener('drop', function(e){ if (hasFiles(e)) e.preventDefault() });
+
+  // Ctrl/⌘+S = 저장
+  document.addEventListener('keydown', function(e){
+    if ((e.metaKey || e.ctrlKey) && e.code === 'KeyS'){
+      e.preventDefault();
+      if ($('editor').hidden) return;
+      if (!$('save').disabled) $('save').click(); else if (!saving) toast('바뀐 내용이 없어요');
+    }
   });
 
   // 사진 줄이기: 팀원은 정사각형 480px, 단체사진은 가로 1400px
