@@ -5,6 +5,71 @@ window.SB = {
   key: "sb_publishable_uHewIT5T4w0J9VChWCYY9g_0GFvqRfd",
 };
 
+// 기도제목 구글 시트 ('링크가 있는 모든 사용자: 보기'로 공유되어 있어야 함)
+window.SHEET = {
+  id: "1dsAFMeyFM9exv12LMl0Z4WlUTrVVe5KVqi-1FC7sj2A",
+  url: "https://docs.google.com/spreadsheets/d/1dsAFMeyFM9exv12LMl0Z4WlUTrVVe5KVqi-1FC7sj2A/edit",
+};
+
+function parseCsv(text) {
+  var rows = [], row = [], cell = "", q = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+// 시트 탭 하나를 읽어서 머리줄을 뺀 행 배열로 돌려줌
+window.sheetRows = function (tab) {
+  var u = "https://docs.google.com/spreadsheets/d/" + SHEET.id +
+    "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
+  return fetch(u, { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("sheet_failed");
+    return r.text();
+  }).then(function (t) {
+    if (/^\s*</.test(t)) throw new Error("sheet_not_shared");
+    return parseCsv(t).slice(1).map(function (r) {
+      return r.map(function (c) { return c.trim(); });
+    });
+  });
+};
+
+// '공통' 탭: 묶음 | 기도제목  (묶음이 비면 위 묶음에 이어짐)
+window.loadCommon = function () {
+  return sheetRows("공통").then(function (rows) {
+    var groups = [], last = null;
+    rows.forEach(function (r) {
+      var g = r[0] || (last ? last.group : ""), item = r[1];
+      if (!item) return;
+      if (!last || last.group !== g) {
+        last = groups.find(function (x) { return x.group === g; });
+        if (!last) { last = { group: g, items: [] }; groups.push(last); }
+      }
+      last.items.push(item);
+    });
+    return groups;
+  });
+};
+
+// '팀원' 탭: 이름 | 역할 | 기도제목1 | 기도제목2 | ...
+window.loadMembers = function () {
+  return sheetRows("팀원").then(function (rows) {
+    return rows.filter(function (r) { return r[0]; }).map(function (r) {
+      return { id: r[0], name: r[0], role: r[1] || "", prayers: r.slice(2).filter(Boolean) };
+    });
+  });
+};
+
 window.sbGet = function (path) {
   return fetch(SB.url + "/rest/v1/" + path, {
     headers: { apikey: SB.key, Authorization: "Bearer " + SB.key },

@@ -163,9 +163,10 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
   try {
-    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data')]);
+    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data'), loadCommon(), loadMembers()]);
     M = res[0][0].data;
     res[1].forEach(function(p){ P[p.id] = p.data; });
+    M.common = res[2]; M.members = res[3];
   } catch (e) {
     document.querySelector('.app').classList.remove('loading');
     $('intro').textContent = '기도제목을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
@@ -201,17 +202,18 @@
   function avatar(el, m){
     var n = m.name || '?';
     el.textContent = n.charAt(n.length > 2 ? 1 : 0);
-    if (P[m.id]){
+    var src = P['m:' + m.name];
+    if (src){
       var i = new Image(); i.alt = n;
       i.onload = function(){ el.textContent=''; el.appendChild(i); };
-      i.src = P[m.id];
+      i.src = src;
     }
   }
   M.members.forEach(function(m){
     var b = document.createElement('button'); b.className='member';
     b.innerHTML = '<div class="avatar"></div><div class="m-name">'+esc(m.name)+'</div><div class="m-role">'+esc(m.role||'')+'</div>';
     avatar(b.querySelector('.avatar'), m);
-    b.onclick = function(){ openedInApp = true; location.hash = 'm/' + m.id; };
+    b.onclick = function(){ openedInApp = true; location.hash = 'm/' + encodeURIComponent(m.id); };
     $('grid').appendChild(b);
   });
 
@@ -237,8 +239,8 @@
     $('s-role').textContent = m.role || '';
     $('s-prayers').innerHTML = list(m.prayers);
     $('prev').disabled = idx===0; $('next').disabled = idx===M.members.length-1;
-    $('prev').onclick = function(){ location.replace('#m/' + M.members[idx-1].id); };
-    $('next').onclick = function(){ location.replace('#m/' + M.members[idx+1].id); };
+    $('prev').onclick = function(){ location.replace('#m/' + encodeURIComponent(M.members[idx-1].id)); };
+    $('next').onclick = function(){ location.replace('#m/' + encodeURIComponent(M.members[idx+1].id)); };
     $('sheet').scrollTop = 0;
     $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden';
@@ -246,7 +248,8 @@
   function route(){
     var h = location.hash.replace('#','');
     if (h.indexOf('m/')===0){
-      var idx = M.members.findIndex(function(m){return m.id===h.slice(2)});
+      var key; try { key = decodeURIComponent(h.slice(2)); } catch(e){ key = h.slice(2); }
+      var idx = M.members.findIndex(function(m){return m.id===key});
       if (idx>-1){ setTab('team'); show(idx); return; }
     }
     $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden','true');
