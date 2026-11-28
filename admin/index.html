@@ -171,6 +171,20 @@
   .pc-ratios button.on{border-color:var(--ocean);color:var(--ocean);font-weight:700}
   .pc-btns button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 0;font-size:14px;font-weight:600;color:var(--ink)}
   .pc-btns .pri{background:var(--ocean);border-color:var(--ocean);color:#fff}
+
+  /* ── 넓은 화면 2단 ── */
+  #props-card{display:none}
+  @media (min-width:900px){
+    :root{--w:1240px}
+    .layout{display:grid;grid-template-columns:minmax(0,600px) minmax(340px,1fr);gap:20px;padding:0 20px;align-items:start}
+    #pe-root{padding:16px 0 0}
+    main{padding:0 0 120px}
+    .col-r{position:sticky;top:51px;max-height:calc(100vh - 51px - 76px);overflow:auto;padding:16px 4px 16px 0;overscroll-behavior:contain}
+    #props-card{display:block}
+    #props-slot .pe-props{margin-top:0;border-top:0;padding-top:4px}
+    .login{align-items:center}
+    .login>*{width:100%;max-width:400px}
+  }
   [hidden]{display:none!important}
 </style>
 </head>
@@ -192,8 +206,13 @@
       <a href="../" target="_blank" rel="noopener">사이트 보기</a>
       <button id="logout">로그아웃</button>
     </header>
-    <div id="pe-root"></div>
-    <main id="main"></main>
+    <div class="layout" id="layout">
+      <div class="col-l"><div id="pe-root"></div><main id="main"></main></div>
+      <aside class="col-r">
+        <section class="sec" id="props-card"><h2>선택한 요소</h2><div id="props-slot"></div></section>
+        <div id="side"></div>
+      </aside>
+    </div>
     <div class="savebar">
       <div class="st" id="status">저장됨</div>
       <button id="save" disabled>저장</button>
@@ -217,6 +236,14 @@
     setPhoto: function(id, url){ PHOTO_CHANGES[id] = url },
     changed: function(){ setDirty(true) }, toast: toast
   });
+  // 넓은 화면: 편집 옵션을 오른쪽 칸으로
+  var PROPS = $('pe-root').querySelector('.pe-props'), WIDE = matchMedia('(min-width: 900px)');
+  function placeProps(){
+    if (WIDE.matches) $('props-slot').appendChild(PROPS);
+    else $('pe-root').querySelector('.pe-sec').appendChild(PROPS);
+  }
+  placeProps();
+  (WIDE.addEventListener ? WIDE.addEventListener('change', placeProps) : WIDE.addListener(placeProps));
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
   function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show')},2200) }
@@ -305,18 +332,13 @@
 
   function render(){
     var gp = photoOf('group');
-    var h = '';
-    h += '<section class="sec"><h2>기본 정보</h2><p class="desc">페이지 맨 위에 보이는 내용이에요</p>'+
-      field('제목','title') + field('기간','date') +
-      field('말씀 구절','verse.text',true) + field('말씀 출처','verse.ref',false,'예) 마태복음 28:19') +
-      field('소개글','intro',true) + field('맨 아래 인사말','footer') + '</section>';
-
-    h += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
+    var h = '', side = '';
+    side += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
       '<div class="group-photo" data-act="photo" data-id="group">'+(gp?'<img src="'+gp+'" alt="">':'눌러서 사진 올리기')+'</div>'+
       (gp?'<div class="photo-actions"><button data-act="photo" data-id="group">사진 변경</button><button class="rm" data-act="photo-rm" data-id="group">사진 삭제</button></div>':'')+
       '</section>';
 
-    h += '<section class="sec"><h2>기도제목 (구글 시트)</h2>'+
+    side += '<section class="sec"><h2>기도제목 (구글 시트)</h2>'+
       '<p class="desc">공통·팀원 기도제목은 구글 시트에서 고치면 사이트에 바로 반영돼요. 저장 버튼은 누르지 않아도 돼요.</p>'+
       '<a class="sheet-btn" href="'+SHEET.url+'" target="_blank" rel="noopener">구글 시트 열기 ↗</a>'+
       '<ul class="tips"><li><b>공통</b> 탭: 묶음 | 기도제목 (한 줄에 하나)</li>'+
@@ -337,13 +359,13 @@
     }
     h += '</section>';
 
-    $('main').innerHTML = h;
+    $('main').innerHTML = h; $('side').innerHTML = side;
     $('main').querySelectorAll('textarea').forEach(grow);
   }
   function grow(t){ t.style.height='auto'; t.style.height = t.scrollHeight + 2 + 'px' }
 
   /* ---------- events ---------- */
-  $('main').addEventListener('input', function(e){
+  $('layout').addEventListener('input', function(e){
     var p = e.target.dataset.path; if (!p) return;
     setPath(p, e.target.value);
     if (e.target.tagName === 'TEXTAREA') grow(e.target);
@@ -351,7 +373,7 @@
   });
 
   var photoTarget = null;
-  $('main').addEventListener('click', function(e){
+  $('layout').addEventListener('click', function(e){
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act, path = b.dataset.path, i = +b.dataset.i, focus = null;
     if (act === 'photo'){ photoTarget = b.dataset.id; $('file').value=''; $('file').click(); return; }

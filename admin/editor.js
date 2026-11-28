@@ -87,6 +87,12 @@
     function draw() { Poster.render(canvas, P, opts()); hIn.value = P.h; updateSel(); }
     function repaint(el, o) { var n = nodeOf(el.id); if (n) Poster.paint(n, el, o || opts()); updateSel(); }
 
+    // 기본 정보 칸이 없으므로, 연결된 텍스트는 지금 내용 그대로 직접 입력 텍스트로 바꿈
+    function unbindAll() {
+      P.els.forEach(function (el) {
+        if (el.bind) { var v = get(ctx.data(), el.bind); el.text = v == null ? '' : String(v); delete el.bind; }
+      });
+    }
     function selEls() { return sels.map(find).filter(Boolean); }
     function cur() { return sels.length === 1 ? find(sels[0]) || null : null; }
 
@@ -540,7 +546,7 @@
       var o = (e.target.closest('[data-op]') || {}).dataset; if (!o) return;
       if (o.op === 'undo') undo();
       if (o.op === 'reset' && confirm('포스터를 처음 디자인으로 되돌릴까요? 저장하기 전에는 ‘되돌리기’로 다시 살릴 수 있어요.')) {
-        P = Poster.defaults(); ctx.set(P); sels = []; draw(); renderProps(); changed();
+        P = Poster.defaults(); ctx.set(P); unbindAll(); sels = []; draw(); renderProps(); changed();
       }
     });
     hIn.addEventListener('input', function () { P.h = +hIn.value; draw(); changed(); });
@@ -571,7 +577,7 @@
     });
 
     return {
-      load: function (p) { P = p; hist = [JSON.stringify(P)]; sels = []; draw(); renderProps(); },
+      load: function (p) { P = p; unbindAll(); hist = [JSON.stringify(P)]; sels = []; draw(); renderProps(); },
       refresh: function () { if (P) draw(); },
     };
   };

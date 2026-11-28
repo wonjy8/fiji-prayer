@@ -34,16 +34,21 @@
   .intro{margin:6px 22px 0;padding:22px var(--inset) 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 
   /* ── Tabs ── */
-  .tabs{position:sticky;top:0;z-index:10;margin-top:22px;padding:10px 20px}
-  .tabs-inner{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:relative}
+  /* 하단 고정 탭 바 */
+  .tabs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:calc(100% - 40px);max-width:340px;z-index:20}
+  .tabs-inner{display:grid;grid-template-columns:1fr 1fr;padding:5px;position:relative;border-radius:999px;
+    background:rgba(38,37,34,.82);border:1px solid rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3)}
   .tab{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:800;
-    color:var(--muted);padding:11px 0;border-radius:10px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
+    color:var(--muted);padding:11px 0;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
   .tab[aria-selected="true"]{color:var(--bg)}
-  .tab-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--cream);border-radius:10px;
+  .tab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);background:var(--cream);border-radius:999px;
     transition:transform .3s cubic-bezier(.3,.7,.2,1)}
   .tabs[data-tab="team"] .tab-pill{transform:translateX(100%)}
 
-  .panel{padding:8px 20px 40px}
+  .panel{padding:14px 20px 40px}
   .panel[hidden]{display:none}
 
   /* ── Common prayers ── */
@@ -90,7 +95,7 @@
     color:var(--cream);padding:12px;border-radius:12px;cursor:pointer;font-weight:700}
   #prev{text-align:left;padding-left:16px} #next{text-align:right;padding-right:16px}
 
-  footer{text-align:center;padding:12px 20px 48px;font-size:13.5px;color:var(--muted)}
+  footer{text-align:center;padding:12px 20px calc(48px + 74px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
   @media (min-width:768px){:root{--w:560px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -103,7 +108,7 @@
 
   <p class="intro" id="intro"></p>
 
-  <nav class="tabs grain" id="tabs" data-tab="common">
+  <nav class="tabs" id="tabs" data-tab="common">
     <div class="tabs-inner" role="tablist">
       <span class="tab-pill" aria-hidden="true"></span>
       <button class="tab" role="tab" data-tab="common" aria-selected="true">공통 기도제목</button>
@@ -195,7 +200,7 @@
   document.querySelectorAll('.tab').forEach(function(b){
     b.onclick = function(){
       setTab(b.dataset.tab);
-      var top = $('tabs').offsetTop;
+      var top = $('panel-' + b.dataset.tab).offsetTop - 8;
       if (window.scrollY > top) window.scrollTo({top:top, behavior:'smooth'});
     };
   });
