@@ -12,6 +12,52 @@ window.SHEET = {
 };
 
 
+// 단체사진 아래 이름 기본값 (관리자에서 저장한 게 있으면 그걸 씀)
+// 사진 속 줄마다 왼쪽부터. label = 기수나 직분 (이름 아래 작게)
+window.PHOTO_NAMES = [
+  [
+    { name: '정신영', label: '00기' },
+    { name: '장서윤', label: '00기' },
+    { name: '임리사', label: '00기' },
+    { name: '이수경', label: '00기' },
+    { name: '양하린', label: '00기' },
+    { name: '길서영', label: '00기' },
+    { name: '정서영', label: '00기' },
+    { name: '도은교', label: '00기' },
+    { name: '김지인', label: '00기' },
+    { name: '김아인', label: '00기' },
+  ],
+  [
+    { name: '이재은', label: '00기' },
+    { name: '함지선', label: '권사' },
+    { name: '유종선', label: '선교사' },
+    { name: '김영한', label: '목사' },
+    { name: '이경원', label: '권사' },
+    { name: '조은', label: '00기' },
+  ],
+  [
+    { name: '김찬우', label: '00기' },
+    { name: '박찬웅', label: '00기' },
+    { name: '강수혁', label: '00기' },
+    { name: '민지원', label: '00기' },
+    { name: '원종유', label: '00기' },
+    { name: '서은수', label: '00기' },
+    { name: '이동진', label: '00기' },
+    { name: '이주은', label: '00기' },
+    { name: '최유건', label: '00기' },
+  ],
+];
+
+// 피지 정보 카드 기본값 (관리자에서 저장한 게 있으면 그걸 씀)
+// 내용 줄 중 '이름: 값' 모양은 표로 보여줌
+window.FIJI_DEFAULT = [
+  { title: '피지에 대해서', body: '' },
+  { title: '사역지 1', body: '' },
+  { title: '사역지 2', body: '' },
+  { title: '사역지 3', body: '' },
+];
+
+
 function parseCsv(text) {
   var rows = [], row = [], cell = "", q = false;
   for (var i = 0; i < text.length; i++) {

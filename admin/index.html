@@ -189,6 +189,19 @@
     .login{align-items:center}
     .login>*{width:100%;max-width:400px}
   }
+  /* 메인 화면이 새 첫 화면으로 바뀌어 포스터 편집기는 숨김 (코드는 남겨둠) */
+  #pe-root,#props-card{display:none!important}
+  @media (min-width:900px){ main{padding-top:16px} }
+  /* 단체사진 이름 표 */
+  .nt{width:100%;border-collapse:collapse;margin-top:8px}
+  .nt th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:0 4px 4px}
+  .nt td{padding:3px 2px;vertical-align:middle}
+  .nt td.n{width:24px;font-size:12px;color:var(--muted);text-align:center}
+  .nt .in{padding:8px 10px}
+  .nt td.b{width:74px;white-space:nowrap}
+  .nt td.b .ib{display:inline-flex;margin:0 0 0 2px}
+  .box-head b{flex:1;font-size:14px;color:var(--ocean)}
+  .box-head small{font-weight:600;color:var(--muted);margin-left:4px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -294,6 +307,9 @@
       loadMembers().catch(function(){ return null })]);
     D = (r[0][0] && r[0][0].data) || {};
     D.verse = D.verse || {};
+    // 처음엔 사이트 기본값으로 채워둠
+    if (!D.photoNames || !D.photoNames.length) D.photoNames = JSON.parse(JSON.stringify(PHOTO_NAMES));
+    if (!D.fiji || !D.fiji.length) D.fiji = JSON.parse(JSON.stringify(FIJI_DEFAULT));
     MEMBERS = r[2];
     PHOTOS = {}; r[1].forEach(function(p){ PHOTOS[p.id] = p.data });
     PHOTO_CHANGES = {};
@@ -350,9 +366,39 @@
   function render(){
     var gp = photoOf('group');
     var h = '', side = '';
-    h += '<section class="sec"><h2>문구</h2><p class="desc">포스터 아래 소개글과 페이지 맨 아래 인사말이에요</p>'+
+    // 단체사진 이름 (사진 속 줄마다 표 하나)
+    var PN = D.photoNames, RN = PN.length === 3 ? ['뒷줄','가운데 줄','앞줄'] : null;
+    h += '<section class="sec"><h2>단체사진 이름</h2><p class="desc">첫 화면 단체사진 아래에 나와요. 사진 속 줄마다 왼쪽 사람부터 적어주세요. '+
+      '기수·직분은 이름 아래 작게 나와요. 숫자만 적으면 기수로 바뀌어요 (15 → 15기)</p>';
+    PN.forEach(function(row, r){
+      h += '<div class="box"><div class="box-head"><b>'+(RN ? RN[r] : (r+1)+'번째 줄 (뒤에서부터)')+'<small>'+row.length+'명</small></b>'+
+        boxTools('photoNames', r, PN.length, '이 줄을 통째로 삭제할까요?')+'</div>'+
+        '<table class="nt"><thead><tr><th></th><th>이름</th><th>기수·직분</th><th></th></tr></thead><tbody>'+
+        row.map(function(m, i){
+          var b = 'photoNames.'+r;
+          return '<tr><td class="n">'+(i+1)+'</td>'+
+            '<td><input class="in" data-path="'+b+'.'+i+'.name" value="'+esc(m.name)+'" placeholder="이름"></td>'+
+            '<td><input class="in" data-path="'+b+'.'+i+'.label" value="'+esc(m.label)+'" placeholder="숫자만 → 기수" inputmode="text"></td>'+
+            '<td class="b"><button class="ib" data-act="up" data-path="'+b+'" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="왼쪽으로">↑</button>'+
+            '<button class="ib del" data-act="del" data-path="'+b+'" data-i="'+i+'" aria-label="삭제">✕</button></td></tr>';
+        }).join('')+'</tbody></table>'+
+        '<button class="add" data-act="add-person" data-path="photoNames.'+r+'">+ 사람 추가</button></div>';
+    });
+    h += '<button class="add" data-act="add-row" data-path="photoNames">+ 줄 추가</button></section>';
+
+    // 피지 정보 카드
+    h += '<section class="sec"><h2>피지 정보 카드</h2><p class="desc">첫 화면 아래로 스크롤하면 하나씩 나와요. '+
+      '내용에 <b>수도: 수바</b>처럼 \'이름: 값\'으로 쓴 줄은 표로 보여요. 내용이 비어 있으면 \'준비 중\' 표시가 나와요.</p>';
+    D.fiji.forEach(function(c, i){
+      h += '<div class="box"><div class="box-head"><input class="in" data-path="fiji.'+i+'.title" value="'+esc(c.title)+'" placeholder="카드 제목">'+
+        boxTools('fiji', i, D.fiji.length, '이 카드를 삭제할까요?')+'</div>'+
+        '<label class="f">내용</label><textarea class="in" rows="3" data-path="fiji.'+i+'.body" placeholder="내용을 입력하세요">'+esc(c.body)+'</textarea></div>';
+    });
+    h += '<button class="add" data-act="add-card" data-path="fiji">+ 카드 추가</button></section>';
+
+    h += '<section class="sec"><h2>문구</h2><p class="desc">피지 정보 아래 소개글과 페이지 맨 아래 인사말이에요</p>'+
       field('소개글','intro',true) + field('맨 아래 인사말','footer',true) + '</section>';
-    side += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
+    if (false) side += '<section class="sec"><h2>단체사진</h2><p class="desc">상단 포스터의 단체사진 자리에 들어가요</p>'+
       '<div class="group-photo" data-act="photo" data-id="group">'+(gp?'<img src="'+gp+'" alt="">':'눌러서 올리거나 사진을 끌어다 놓기')+'</div>'+
       (gp?'<div class="photo-actions"><button data-act="photo" data-id="group">사진 변경</button><button class="rm" data-act="photo-rm" data-id="group">사진 삭제</button></div>':'')+
       '</section>';
@@ -393,6 +439,21 @@
     setDirty(true); PE.refresh();
   });
 
+  // 기수 칸: '00기'(아직 안 정함)는 누르면 비워지고, 아무것도 안 적고 나오면 다시 '00기'
+  //          숫자만 적고 나오면 'N기'로
+  function isLabel(el){ return el && el.dataset && /^photoNames\.\d+\.\d+\.label$/.test(el.dataset.path || ''); }
+  $('layout').addEventListener('focusin', function(e){
+    if (isLabel(e.target) && e.target.value.trim() === '00기'){ e.target.value = ''; e.target.dataset.was = '00기'; }
+  });
+  $('layout').addEventListener('focusout', function(e){
+    if (!isLabel(e.target)) return;
+    var el = e.target, v = el.value.trim(), was = el.dataset.was; delete el.dataset.was;
+    if (!v && was){ el.value = was; return; }   // 그대로 나오면 원래대로 (변경 아님)
+    if (/^\d+$/.test(v)) v += '기';
+    if (el.value !== v) el.value = v;
+    if (getPath(el.dataset.path) !== v){ setPath(el.dataset.path, v); setDirty(true); }
+  });
+
   var photoTarget = null;
   $('layout').addEventListener('click', function(e){
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -400,6 +461,9 @@
     if (act === 'photo'){ photoTarget = b.dataset.id; $('file').value=''; $('file').click(); return; }
     if (act === 'photo-rm'){ if (!confirm('사진을 삭제할까요?')) return; PHOTO_CHANGES[b.dataset.id] = null; if (b.dataset.id === 'group') PE.record(); }
     else if (act === 'add-str'){ var a = getPath(path); a.push(''); focus = path+'.'+(a.length-1); }
+    else if (act === 'add-person'){ var pr = getPath(path); pr.push({name:'', label:''}); focus = path+'.'+(pr.length-1)+'.name'; }
+    else if (act === 'add-row'){ D.photoNames.push([{name:'', label:''}]); focus = 'photoNames.'+(D.photoNames.length-1)+'.0.name'; }
+    else if (act === 'add-card'){ D.fiji.push({title:'', body:''}); focus = 'fiji.'+(D.fiji.length-1)+'.title'; }
     else if (act === 'add-group'){ D.common.push({group:'', items:['']}); focus = 'common.'+(D.common.length-1)+'.group'; }
     else if (act === 'add-member'){
       var id = 'm' + Date.now().toString(36);

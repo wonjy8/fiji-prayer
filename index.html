@@ -56,7 +56,7 @@
             mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 91%,transparent 100%)}
   .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 82%;transform:scale(1.16);transform-origin:50% 78%;display:block}
   .photo.ready{opacity:1;transform:none}
-  .names{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;margin:8px 12px 0;position:relative;
+  .names{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;margin:15px 12px 0;position:relative;
     font-size:min(15px,calc((min(100vw,var(--w)) - 24px) / 35.5));letter-spacing:-.01em;font-weight:700;color:var(--cream)}
   .names div{display:flex;justify-content:center;gap:.55em;white-space:nowrap}
   .names span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
@@ -229,22 +229,6 @@
 </script>
 <script src="config.js"></script>
 <script>
-// 피지 정보 기본 내용 (관리자에서 입력한 내용이 없을 때 보임)
-// 내용 줄 중 '이름: 값' 모양은 표로 보여줌
-// 단체사진 아래 이름 (사진 속 줄마다 왼쪽부터). '이름 직분/기수' → 직분·기수는 이름 아래 작게
-window.PHOTO_NAMES = [
-  ['정신영 00기', '장서윤 00기', '임리사 00기', '이수경 00기', '양하린 00기', '길서영 00기', '정서영 00기', '도은교 00기', '김지인 00기', '김아인 00기'],
-  ['이재은 00기', '함지선 권사', '유종선 선교사', '김영한 목사', '이경원 권사', '조은 00기'],
-  ['김찬우 00기', '박찬웅 00기', '강수혁 00기', '민지원 00기', '원종유 00기', '서은수 00기', '이동진 00기', '이주은 00기', '최유건 00기'],
-];
-window.FIJI_DEFAULT = [
-  { title: '피지에 대해서', body: '' },
-  { title: '사역지 1', body: '' },
-  { title: '사역지 2', body: '' },
-  { title: '사역지 3', body: '' },
-];
-</script>
-<script>
 (async function(){
   var M, P = {}, $ = function(id){return document.getElementById(id)}, openedInApp = false;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -305,15 +289,15 @@ window.FIJI_DEFAULT = [
   function setNames(rows){
     var i = 0;
     $('names').innerHTML = rows.map(function(row){
-      return '<div>' + row.map(function(n){
-        var m = String(n).trim().match(/^(\S+)\s+(.+)$/);
-        var html = m ? esc(m[1]) + '<small>' + esc(m[2]) + '</small>' : esc(n);
+      return '<div>' + row.filter(function(n){ return n && n.name; }).map(function(n){
+        var lb = String(n.label || '').trim();
+        if (/^\d+$/.test(lb)) lb += '기'; // 숫자만 적으면 기수
+        var html = esc(n.name) + (lb ? '<small>' + esc(lb) + '</small>' : '');
         return '<span style="transition-delay:' + (i++ * 0.045).toFixed(3) + 's">' + html + '</span>';
       }).join('') + '</div>';
     }).join('');
     namesLoaded = true; showNames();
   }
-  setNames(PHOTO_NAMES);
   setPhoto('images/group.jpg');
   function onScroll(){
     var y = window.scrollY;
@@ -358,6 +342,7 @@ window.FIJI_DEFAULT = [
     M.common = res[2]; M.members = res[3];
   } catch (e) {
     renderFiji(FIJI_DEFAULT);
+    setNames(PHOTO_NAMES);
     document.querySelector('.app').classList.remove('loading');
     $('intro').textContent = '기도제목을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
     return;
@@ -370,6 +355,7 @@ window.FIJI_DEFAULT = [
   document.title = M.title + ' 기도제목';
 
   renderFiji((M.fiji && M.fiji.length) ? M.fiji : FIJI_DEFAULT);
+  setNames((M.photoNames && M.photoNames.length) ? M.photoNames : PHOTO_NAMES);
   document.querySelector('.app').classList.remove('loading');
 
   function list(items){
