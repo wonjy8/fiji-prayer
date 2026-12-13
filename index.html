@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c1b19">
+<meta name="theme-color" content="#f6f1e6">
 <title>피지 단기선교 기도제목</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preload" href="fonts/NanumSonPyeonJiCe.woff2" as="font" type="font/woff2" crossorigin>
@@ -11,10 +11,10 @@
   /* 나눔손글씨 손편지체 (자주 쓰는 한글 2,350자만 담은 파일) */
   @font-face{font-family:"Nanum SonPyeonJiCe";src:url("fonts/NanumSonPyeonJiCe.woff2") format("woff2");font-display:swap}
   :root{
-    --bg:#1c1b19; --card:#262522; --card-2:#2d2b28; --line:#36332e;
-    --cream:#f3e7a9; --blue:#3f97d6; --blue-d:#1f5f93;
-    --text:#ece6d6; --muted:#9a9384;
-    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --bg:#f6f1e6; --card:#fffdf8; --card-2:#ebe4d4; --line:#e3dbc8;
+    --cream:#123ead; --blue:#2f7fc0; --blue-d:#1f5f93; /* --cream: 제목·강조 글씨색 (로고 파랑) */
+    --text:#2b2822; --muted:#7c7465;
+    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     --w:430px;
     --inset:3%; /* 'INTO THE' 글자 좌우 끝선 */
   }
@@ -22,17 +22,79 @@
   html{-webkit-text-size-adjust:100%}
   body{
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-    background:#121110; color:var(--text); line-height:1.6;
+    background:#e9e2d2; color:var(--text); line-height:1.6;
     word-break:keep-all; -webkit-font-smoothing:antialiased;
   }
   .grain{background:var(--noise),var(--bg)}
   /* 고정 폭 판 */
-  .app{max-width:var(--w);margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(0,0,0,.5)}
-  .app.loading .poster-text,.app.loading .tabs,.app.loading .panel,.app.loading footer,.app.loading .intro{opacity:0}
-  .poster-text,.tabs,.panel,footer,.intro{transition:opacity .4s}
+  .app{max-width:var(--w);margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(60,45,20,.12)}
+  .app.loading .tabs,.app.loading .panel,.app.loading footer,.app.loading .intro{opacity:0}
+  .tabs,.panel,footer,.intro{transition:opacity .4s}
+  /* 첫 화면에서는 탭 바 숨김 */
+  .tabs{transition:opacity .4s,transform .4s}
+  .app.top .tabs{opacity:0;pointer-events:none}
 
-  /* ── Poster hero (poster.js가 그림) ── */
-  .hero{min-height:200px}
+  /* ── 첫 화면: 로고 → 단체사진 → 스크롤 안내 ── */
+  .hero{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:calc(36px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom))}
+  .ttl{flex:none;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:22px;width:100%;
+    opacity:0;transform:translateY(24px);transition:opacity .5s ease-out,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .ttl h1{width:100%;display:flex;justify-content:center;line-height:0}
+  /* 제목 손글씨: 손편지체 글자 모양(SVG)을 한 획씩 그린 뒤 채움 */
+  .hand{width:90%;max-height:21vh;max-height:21svh;height:auto;overflow:visible;fill:var(--cream);fill-opacity:0;
+    stroke:var(--cream);stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+  .hand path{stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);
+    transition:stroke-dashoffset .55s cubic-bezier(.5,0,.3,1),fill-opacity .4s ease}
+  .hero.go .hand path{stroke-dashoffset:0;fill-opacity:1}
+  .ttl span{opacity:0;transform:translateY(12px);transition:opacity .6s ease 1s,transform .8s cubic-bezier(.2,.7,.2,1) 1s}
+  .hero.go .ttl span{opacity:1;transform:none}
+  .ttl span{font-size:16px;font-weight:700;color:var(--cream);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .hero.go .ttl{opacity:1;transform:none}
+  .photo{width:100%;margin-top:16px;flex:0 1 auto;min-height:120px;height:calc(min(100vw,var(--w)) * .62);opacity:0;transform:translateY(30px) scale(1.02);
+    transition:opacity 1.8s ease,transform 2.4s cubic-bezier(.2,.7,.2,1);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 91%,transparent 100%);
+            mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 91%,transparent 100%)}
+  .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 82%;transform:scale(1.16);transform-origin:50% 78%;display:block}
+  .photo.ready{opacity:1;transform:none}
+  .names{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;margin:8px 12px 0;position:relative;
+    font-size:min(15px,calc((min(100vw,var(--w)) - 24px) / 35.5));letter-spacing:-.01em;font-weight:700;color:var(--cream)}
+  .names div{display:flex;justify-content:center;gap:.55em;white-space:nowrap}
+  .names span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+  .names small{font-size:.78em;font-weight:600;color:var(--muted)}
+  .names span{opacity:0;transform:translateY(16px);transition:opacity .35s ease-out,transform .5s cubic-bezier(.2,.9,.3,1.35)}
+  .names.ready span{opacity:1;transform:none}
+  .scroll-hint{flex:none;margin-top:auto;padding-top:14px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);
+    opacity:0;transition:opacity 1s ease;pointer-events:none}
+  .hero.hint .scroll-hint{opacity:1}
+  /* 첫 화면이 다 뜰 때까지 스크롤 잠금 */
+  html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+  .hero.hint.away .scroll-hint{opacity:0;transition-duration:.4s}
+  .scroll-hint i{width:12px;height:12px;border-right:2px solid var(--cream);border-bottom:2px solid var(--cream);
+    transform:rotate(45deg);animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(-3px) rotate(45deg);opacity:.5}50%{transform:translateY(4px) rotate(45deg);opacity:1}}
+
+  /* ── 피지 정보 카드 ── */
+  .fiji{padding:8px 20px 40px}
+  .fiji-head{font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:40px;line-height:1.15;color:var(--cream);
+    text-align:center;margin:0 0 28px}
+  .fiji-head small{display:block;font-family:Pretendard,sans-serif;font-size:13px;font-weight:600;color:var(--muted);margin-top:6px}
+  .fcard{background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(60,45,20,.06);border-radius:18px;padding:24px 22px;margin-bottom:18px}
+  .fcard h3:only-child{margin-bottom:0}
+  .todo i{display:block;height:10px;border-radius:5px;background:var(--card-2);margin:12px 0}
+  .todo i:nth-child(2){width:86%} .todo i:nth-child(3){width:58%}
+  .todo p{font-size:13px;color:var(--muted);margin-top:14px}
+  .fcard h3{font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:32px;font-weight:400;line-height:1.15;color:var(--cream);margin-bottom:10px}
+  .fcard p{font-size:15.5px;white-space:pre-line}
+  .fcard p+p,.fcard p+.facts,.fcard .facts+p{margin-top:12px}
+  .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;border-top:1px solid var(--line)}
+  .facts dt,.facts dd{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .facts dt{color:var(--blue);font-weight:800}
+  .facts :nth-last-child(-n+2){border-bottom:0}
+  .reveal{opacity:0;transform:translateY(48px) scale(.97);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .fcard .facts>*{opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
+  .fcard.in .facts>*{opacity:1;transform:none}
 
   .intro{margin:6px 22px 0;padding:22px var(--inset);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted);white-space:pre-line}
 
@@ -41,14 +103,14 @@
   .tabs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:calc(100% - 40px);max-width:340px;z-index:20}
   .tabs-inner{display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:5px;position:relative;border-radius:999px;
-    background:rgba(28,27,25,.4);border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,253,248,.6);border:1px solid rgba(60,45,20,.1);
     -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
-    box-shadow:0 8px 24px rgba(0,0,0,.3)}
+    box-shadow:0 8px 24px rgba(60,45,20,.15)}
   .tab{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:800;
-    color:rgba(236,230,214,.7);padding:11px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
+    color:rgba(43,40,34,.6);padding:11px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
   .tab[aria-selected="true"]{color:var(--cream)}
   .tab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--n,2));border-radius:999px;
-    background:rgba(255,255,255,.12);
+    background:rgba(18,62,173,.1);
     transition:transform .3s cubic-bezier(.3,.7,.2,1)}
   .tab-pill{transform:translateX(calc(100% * var(--i,0)))}
 
@@ -110,14 +172,22 @@
 
   footer{white-space:pre-line;text-align:center;padding:12px 20px calc(48px + 74px + env(safe-area-inset-bottom));font-size:13.5px;color:var(--muted)}
   @media (min-width:768px){:root{--w:560px}}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app grain loading">
+<div class="app grain loading top">
   <header class="hero" id="hero">
-    <div id="poster" class="poster-text"></div>
+    <div class="ttl"><h1><svg class="hand" id="hand" viewBox="-40 -693 3939 1599" role="img" aria-label="청년1부 피지 단기선교"><g transform="scale(1 -1)"><path transform="translate(940 0)" d="M154 648Q172 644 189.0 605.0Q206 566 207.5 533.5Q209 501 194 496Q180 496 163.5 532.5Q147 569 141 612Q138 636 140.5 643.0Q143 650 154 648ZM208 408Q216 394 213.0 382.5Q210 371 195 349Q172 315 171.5 301.5Q171 288 189 247Q213 193 216.5 175.5Q220 158 207 152Q187 145 173.0 161.0Q159 177 159 206Q159 240 150 246Q141 251 114.0 227.0Q87 203 87 190Q87 179 68.0 179.0Q49 179 42 190Q36 199 82 252Q128 303 128 327Q128 333 132.0 340.5Q136 348 140.5 354.5Q145 361 152 364Q173 380 167 397Q162 410 150.0 412.5Q138 415 99 410Q34 402 25 422Q22 434 49 445L80 455Q137 469 162.0 460.0Q187 451 208 408ZM522 444Q527 437 501.5 361.0Q476 285 446 217Q423 163 428 161Q432 159 445 164Q468 171 487.5 157.5Q507 144 507 120Q507 103 492.5 78.5Q478 54 456.5 34.5Q435 15 418 11Q401 7 392.0 10.0Q383 13 372 26Q351 52 355.0 90.5Q359 129 390 196Q464 357 452 370Q446 375 342 343Q241 311 234 315Q229 322 240 341Q257 373 358 390Q400 398 444.5 414.5Q489 431 493 441Q497 452 506.0 454.0Q515 456 522 444ZM418 116Q407 103 396 80Q387 65 389.0 60.5Q391 56 405 56Q423 56 444.5 76.0Q466 96 466 113Q466 127 446.5 128.0Q427 129 418 116Z"/><path transform="translate(1488 0)" d="M125 523Q125 508 114 478Q98 437 82.5 366.0Q67 295 70 286Q78 265 128.5 273.0Q179 281 245 314Q275 329 274 315Q273 306 253 286Q207 240 139.0 225.5Q71 211 42 241Q28 255 25.5 270.0Q23 285 28 329Q33 378 47.5 435.5Q62 493 75 519Q81 530 93.0 534.5Q105 539 115.0 535.5Q125 532 125 523ZM396 523Q397 523 401 523Q501 521 515.0 513.0Q529 505 514 455Q513 452 513 451Q511 445 505.5 426.5Q500 408 493.5 387.0Q487 366 483 348Q456 262 443.5 239.5Q431 217 404 204Q370 186 361 157Q346 113 357 109Q370 106 459 145Q512 169 533.5 174.0Q555 179 572 173Q585 169 592.0 163.5Q599 158 599.5 153.0Q600 148 596.5 142.5Q593 137 583.0 133.0Q573 129 559 127Q520 122 438 89Q362 59 337.0 58.5Q312 58 306 86Q300 114 306 140Q310 164 340.0 202.0Q370 240 384 240Q396 240 413.0 277.5Q430 315 436.5 350.0Q443 385 435 396Q428 402 340 382Q234 357 232 377Q231 382 233 388Q242 410 390 429Q443 436 457.5 442.5Q472 449 472 466Q472 480 462.0 482.5Q452 485 403 479Q253 462 253 492Q253 498 257 505Q262 514 271.0 517.5Q280 521 310.0 522.5Q340 524 396 523Z"/><path transform="translate(2112 0)" d="M200 432Q206 423 201 410Q194 396 194 380Q194 375 193.0 370.5Q192 366 190.0 363.0Q188 360 186 358Q183 356 181.5 353.5Q180 351 179.0 348.5Q178 346 177.0 343.0Q176 340 176 337Q176 308 94 127Q90 118 86.5 110.5Q83 103 80.0 96.0Q77 89 74.0 83.5Q71 78 69 74Q60 57 53 50Q47 43 40 43Q31 45 27 52Q25 56 25 60Q25 64 28 67Q32 74 36 100Q38 124 51 157Q55 167 59.0 175.5Q63 184 66.5 190.0Q70 196 73 199Q77 204 79.0 209.5Q81 215 81 221Q81 224 81.0 226.0Q81 228 81.5 230.5Q82 233 83.0 235.5Q84 238 84.5 241.0Q85 244 86.5 247.0Q88 250 89 253Q92 260 96.0 271.5Q100 283 105 298Q114 336 130.5 376.0Q147 416 158 429Q163 435 169.0 438.5Q175 442 181.5 442.0Q188 442 192.5 439.5Q197 437 200 432Z"/><path transform="translate(2340 0)" d="M198 627Q198 612 177 528Q136 382 144 346Q147 335 141.0 324.5Q135 314 126.5 311.5Q118 309 109 315Q92 333 114.0 462.5Q136 592 164 636Q177 656 187.5 653.0Q198 650 198 627ZM359 628Q372 628 372.0 604.0Q372 580 357 544Q340 504 343.0 490.0Q346 476 371 473Q399 470 396 456Q394 441 358 430Q333 423 319.5 410.5Q306 398 287 368Q269 336 259.0 324.0Q249 312 237.5 306.5Q226 301 207 301Q188 301 182.5 307.5Q177 314 177 337Q175 381 174 387Q174 391 188.5 402.5Q203 414 224 424Q262 443 286.0 474.5Q310 506 311 538Q311 553 326 592Q341 628 359 628ZM551 280Q558 268 547 265Q536 261 465 253Q392 244 368.5 227.5Q345 211 332 161Q312 87 289 4Q270 -63 259.5 -84.5Q249 -106 237 -106Q219 -106 218.0 -74.5Q217 -43 235 -10Q250 18 250 38Q250 54 269 110Q289 162 297 203Q301 230 297.5 235.0Q294 240 275 240Q248 240 196.0 226.5Q144 213 105 196Q25 162 25 198Q25 217 65.5 234.5Q106 252 180.5 265.0Q255 278 357 285Q540 298 551 280Z"/><path transform="translate(0 -820)" d="M53 531Q81 523 88 512Q94 501 219 497Q301 494 321.0 490.5Q341 487 341 476Q341 464 329.0 459.5Q317 455 278 451Q216 444 196 428Q180 412 158.5 346.5Q137 281 137 247Q137 226 142.0 225.0Q147 224 159 244L194 309Q210 343 229.5 369.5Q249 396 264.5 406.5Q280 417 289 410Q294 402 276 370Q193 232 203 222Q217 210 359 303Q453 367 453 349Q453 348 451 344Q443 323 370.5 268.0Q298 213 238 183Q128 129 119 152Q116 156 116 162Q116 177 100 210Q89 233 89.0 247.5Q89 262 100 306Q121 374 137 411Q156 453 149 459Q143 465 103 465Q81 465 63.0 472.0Q45 479 35.0 491.0Q25 503 25 518Q25 530 30.5 532.0Q36 534 53 531ZM581 527Q587 517 565 458Q517 327 456 77Q439 2 430.0 -19.0Q421 -40 408 -40Q389 -40 389.0 -13.5Q389 13 407 72Q428 143 446.0 213.5Q464 284 464 295Q464 309 493.5 400.0Q523 491 535 514Q544 532 558.5 536.0Q573 540 581 527Z"/><path transform="translate(608 -820)" d="M463 467Q450 434 435.5 380.5Q421 327 408.5 266.5Q396 206 389 152Q381 83 375.5 48.0Q370 13 363.5 -10.5Q357 -34 352.0 -40.0Q347 -46 337 -46Q323 -46 321.0 -40.0Q319 -34 323 -9Q332 33 346 147Q361 271 366 301Q375 353 403.0 440.5Q431 528 444 545Q456 559 469.5 556.0Q483 553 483.0 536.0Q483 519 463 467ZM83 455Q105 455 120.0 448.5Q135 442 152 422Q190 383 198.5 360.0Q207 337 196 309Q187 289 188.5 281.5Q190 274 203 264Q220 250 251 238Q280 227 278 217Q277 210 261 209Q245 207 228.0 208.5Q211 210 198.5 213.0Q186 216 182 219Q159 236 141.5 233.0Q124 230 94 204Q63 179 54.5 176.0Q46 173 34 184Q23 196 25.0 201.5Q27 207 48 223Q87 252 118.0 280.5Q149 309 157 325Q163 335 158.5 346.0Q154 357 132 378Q96 414 72 414Q49 414 42.0 420.0Q35 426 40 441Q45 455 83 455Z"/><path transform="translate(1416 -820)" d="M525 587Q536 586 536 576Q536 565 515 537Q498 513 476.5 467.5Q455 422 454 409Q454 398 556 402Q619 404 638.5 402.0Q658 400 658 390Q658 380 638.5 375.0Q619 370 517 357Q468 352 451.5 336.5Q435 321 424 271Q414 222 386 179Q360 141 365.5 125.0Q371 109 405 118Q450 134 480 148Q518 165 566.5 173.0Q615 181 648 175Q684 166 667 152Q651 141 606 135Q553 127 478 97Q340 42 321 91Q316 108 317.5 128.0Q319 148 328.5 169.0Q338 190 352 205Q373 229 385 298Q395 368 425.0 455.0Q455 542 476 564Q501 590 525 587ZM154 501Q282 496 294 485Q300 480 300 469Q300 460 286.5 457.5Q273 455 236 455Q178 455 157.5 439.5Q137 424 122 369Q112 334 113.0 326.5Q114 319 132 309Q148 302 169.5 307.0Q191 312 244 333Q351 374 341 354Q334 339 249 292Q201 266 154.0 261.5Q107 257 81 275Q70 284 67.5 296.0Q65 308 68 341Q74 394 92 426Q107 459 107.0 462.0Q107 465 66 465Q47 465 39.0 467.0Q31 469 28.0 473.0Q25 477 25 486Q25 501 42.0 503.5Q59 506 154 501Z"/><path transform="translate(2114 -820)" d="M498 595Q513 589 504.5 541.0Q496 493 469 429Q437 355 419.5 294.5Q402 234 376 114Q347 -30 328 -30Q324 -30 319 -22Q307 -1 336.0 135.0Q365 271 408.0 411.5Q451 552 477 586Q488 599 498 595ZM212 370Q224 354 224.0 343.0Q224 332 213 301Q198 257 163 216Q130 173 117 151Q115 147 112.0 142.5Q109 138 105.5 134.5Q102 131 98.5 129.5Q95 128 92 128Q46 128 117 223Q169 291 170 318Q172 337 164.5 346.5Q157 356 127 371Q82 394 53 394Q31 394 26.0 405.0Q21 416 38 434Q55 451 123.5 426.5Q192 402 212 370Z"/><path transform="translate(2647 -820)" d="M211 546Q214 530 177 486Q147 450 143.0 433.5Q139 417 161 411Q175 408 190.0 381.0Q205 354 240 274Q251 250 249.0 245.0Q247 240 231 240Q217 240 208.0 249.5Q199 259 189 285Q184 295 171.5 324.5Q159 354 155 364Q148 381 141.0 390.5Q134 400 129 397Q123 394 106.0 359.5Q89 325 74.5 287.5Q60 250 60 239Q60 223 51.0 221.0Q42 219 31 233Q21 245 27.5 269.5Q34 294 66 377Q83 425 110.0 478.0Q137 531 155 555Q165 568 187.0 564.5Q209 561 211 546ZM510 555Q533 549 517.0 476.5Q501 404 452 294Q422 227 409 230Q391 233 421 328Q422 330 423 333Q448 415 448 436Q448 453 434 453Q415 452 318 416Q258 394 244.5 392.0Q231 390 224 404Q214 422 230 436Q243 446 335.5 471.0Q428 496 455 496Q469 496 473.5 501.0Q478 506 478 519Q478 544 486 551Q492 557 510 555ZM381 253Q387 244 367 204Q329 125 346.0 114.5Q363 104 456 149Q528 182 571.5 187.0Q615 192 620 168Q620 163 618.5 159.5Q617 156 612.0 153.5Q607 151 598.5 149.0Q590 147 579 144Q533 137 435 91Q404 77 383.5 69.0Q363 61 346.5 57.0Q330 53 321.0 54.0Q312 55 305.5 61.5Q299 68 297.0 78.5Q295 89 295 107Q295 137 308.5 183.5Q322 230 336 247Q347 259 361.0 260.5Q375 262 381 253Z"/><path transform="translate(3292 -820)" d="M159 532Q213 514 261 467Q294 437 301.5 423.5Q309 410 305 389Q305 384 302.5 374.0Q300 364 299.0 355.5Q298 347 296.0 337.0Q294 327 293 320Q286 280 275 282Q270 286 265 301Q260 322 250.0 322.0Q240 322 216.0 251.5Q192 181 199 173Q206 168 263 183Q316 199 429 203Q499 204 519.0 201.5Q539 199 541 189Q543 183 540.0 179.5Q537 176 524.5 173.5Q512 171 494.0 169.5Q476 168 441 165Q243 151 137 107Q92 87 73.0 88.0Q54 89 54 111Q54 137 38 150Q17 166 31.0 242.0Q45 318 75 357Q108 397 109 367Q110 346 94 296Q70 224 70 185Q69 158 72.5 151.0Q76 144 89 147Q116 151 133.0 174.0Q150 197 168 250Q185 306 201.5 329.5Q218 353 237 350Q245 349 249.5 355.5Q254 362 256 380Q258 398 251.5 410.5Q245 423 224 443Q193 469 150.5 483.5Q108 498 85 491Q73 486 69.0 489.0Q65 492 65 503Q65 523 76 534Q88 546 99.5 545.5Q111 545 159 532Z"/></g></svg></h1><span>2027.02.03 – 02.16</span></div>
+    <div class="photo" id="photo"></div>
+    <div class="names" id="names"></div>
+    <div class="scroll-hint" aria-hidden="true">아래로 스크롤해 주세요<i></i></div>
   </header>
+
+  <section class="fiji" id="fiji">
+    <h2 class="fiji-head reveal">우리가 가는 곳, 피지<small>함께 알고 기도해 주세요</small></h2>
+    <div id="fiji-cards"></div>
+  </section>
 
   <p class="intro" id="intro"></p>
 
@@ -158,11 +228,128 @@
   document.addEventListener('keydown', function(e){ if ((e.metaKey || e.ctrlKey) && e.code === 'KeyS') e.preventDefault(); });
 </script>
 <script src="config.js"></script>
-<script src="poster.js"></script>
+<script>
+// 피지 정보 기본 내용 (관리자에서 입력한 내용이 없을 때 보임)
+// 내용 줄 중 '이름: 값' 모양은 표로 보여줌
+// 단체사진 아래 이름 (사진 속 줄마다 왼쪽부터). '이름 직분/기수' → 직분·기수는 이름 아래 작게
+window.PHOTO_NAMES = [
+  ['정신영 00기', '장서윤 00기', '임리사 00기', '이수경 00기', '양하린 00기', '길서영 00기', '정서영 00기', '도은교 00기', '김지인 00기', '김아인 00기'],
+  ['이재은 00기', '함지선 권사', '유종선 선교사', '김영한 목사', '이경원 권사', '조은 00기'],
+  ['김찬우 00기', '박찬웅 00기', '강수혁 00기', '민지원 00기', '원종유 00기', '서은수 00기', '이동진 00기', '이주은 00기', '최유건 00기'],
+];
+window.FIJI_DEFAULT = [
+  { title: '피지에 대해서', body: '' },
+  { title: '사역지 1', body: '' },
+  { title: '사역지 2', body: '' },
+  { title: '사역지 3', body: '' },
+];
+</script>
 <script>
 (async function(){
   var M, P = {}, $ = function(id){return document.getElementById(id)}, openedInApp = false;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  // ── 첫 화면 애니메이션: 로고 → (사진 준비되면) 사진 → 스크롤 안내
+  var hero = $('hero'), app = document.querySelector('.app'), root = document.documentElement;
+  // 첫 화면이 다 뜨고 스크롤 안내가 나올 때까지 스크롤 막기
+  var noMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function block(e){ if (root.classList.contains('lock')) e.preventDefault(); }
+  function blockKey(e){ if (root.classList.contains('lock') && /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) e.preventDefault(); }
+  if (!noMotion){
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    root.classList.add('lock');
+    window.addEventListener('wheel', block, {passive:false});
+    window.addEventListener('touchmove', block, {passive:false});
+    window.addEventListener('keydown', blockKey);
+  }
+  function unlock(){
+    root.classList.remove('lock');
+    window.removeEventListener('wheel', block); window.removeEventListener('touchmove', block); window.removeEventListener('keydown', blockKey);
+  }
+  // 사진은 제목이 나오기 시작하고 0.5초 뒤부터 (사진이 늦게 받아지면 받아지는 대로)
+  var photoAt = Infinity, photoLoaded = false, namesLoaded = false;
+  // 이름은 사진이 나오기 시작하고 0.6초 뒤부터 한 명씩
+  function showNames(){
+    if (!namesLoaded || photoAt === Infinity) return;
+    setTimeout(function(){ void $('names').offsetWidth; $('names').classList.add('ready'); }, Math.max(0, photoAt + 900 - Date.now()));
+  }
+  function showPhoto(){
+    if (!photoLoaded || photoAt === Infinity) return;
+    setTimeout(function(){ $('photo').classList.add('ready'); }, Math.max(0, photoAt - Date.now()));
+  }
+  // 제목 글자마다 선 길이를 재고, 차례로 그려지게 (길이 정할 땐 전환효과 끄기)
+  var hp = document.querySelectorAll('#hand path');
+  Array.prototype.forEach.call(hp, function(p){
+    p.style.transition = 'none';
+    p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 'px');
+  });
+  getComputedStyle(hp[0]).strokeDashoffset; // 그리기 전 상태를 먼저 적용
+  Array.prototype.forEach.call(hp, function(p, i){
+    p.style.transition = '';
+    p.style.transitionDelay = (i * 0.12) + 's, ' + (i * 0.12 + 0.4) + 's';
+  });
+  function go(){
+    hero.classList.add('go');
+    photoAt = Date.now() + 750; showPhoto(); showNames();
+    setTimeout(function(){ hero.classList.add('hint'); unlock(); }, noMotion ? 0 : 3600);
+  }
+  requestAnimationFrame(function(){ requestAnimationFrame(go); });
+  function setPhoto(src){
+    if (!src) return;
+    var i = new Image(); i.alt = '단체사진';
+    i.onload = function(){ $('photo').appendChild(i); photoLoaded = true; showPhoto(); };
+    i.src = src;
+  }
+  // 사진 속 줄 순서대로 (뒷줄 → 가운데 → 앞줄, 왼쪽부터). '이름 직분'이면 직분은 작게
+  function setNames(rows){
+    var i = 0;
+    $('names').innerHTML = rows.map(function(row){
+      return '<div>' + row.map(function(n){
+        var m = String(n).trim().match(/^(\S+)\s+(.+)$/);
+        var html = m ? esc(m[1]) + '<small>' + esc(m[2]) + '</small>' : esc(n);
+        return '<span style="transition-delay:' + (i++ * 0.045).toFixed(3) + 's">' + html + '</span>';
+      }).join('') + '</div>';
+    }).join('');
+    namesLoaded = true; showNames();
+  }
+  setNames(PHOTO_NAMES);
+  setPhoto('images/group.jpg');
+  function onScroll(){
+    var y = window.scrollY;
+    hero.classList.toggle('away', y > 30);
+    app.classList.toggle('top', y < $('fiji').offsetTop + $('fiji').offsetHeight - window.innerHeight * 0.6);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+
+  // ── 피지 정보 카드
+  function fijiCard(c){
+    var text = [], facts = [], html = '';
+    function flush(){
+      if (text.length){ html += '<p>' + esc(text.join('\n')) + '</p>'; text = []; }
+      if (facts.length){ html += '<dl class="facts">' + facts.join('') + '</dl>'; facts = []; }
+    }
+    String(c.body || '').split('\n').forEach(function(line){
+      var m = line.match(/^\s*([^:：]{1,12})\s*[:：]\s*(.+)$/);
+      if (m){ if (text.length) flush(); facts.push('<dt>' + esc(m[1]) + '</dt><dd>' + esc(m[2]) + '</dd>'); }
+      else if (line.trim()){ if (facts.length) flush(); text.push(line); }
+    });
+    flush();
+    // 내용이 아직 없으면 자리 표시
+    if (!html) html = '<div class="todo"><i></i><i></i><i></i><p>내용을 준비하고 있어요</p></div>';
+    return '<article class="fcard reveal">' + (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + html + '</article>';
+  }
+  function renderFiji(list){
+    $('fiji-cards').innerHTML = list.filter(function(c){ return c && (c.title || c.body); }).map(fijiCard).join('');
+    document.querySelectorAll('.fcard .facts').forEach(function(d){
+      Array.prototype.forEach.call(d.children, function(el, i){ el.style.transitionDelay = (0.25 + Math.floor(i / 2) * 0.08) + 's'; });
+    });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+    onScroll();
+  }
 
   try {
     var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data'), loadCommon(), loadMembers()]);
@@ -170,6 +357,7 @@
     res[1].forEach(function(p){ P[p.id] = p.data; });
     M.common = res[2]; M.members = res[3];
   } catch (e) {
+    renderFiji(FIJI_DEFAULT);
     document.querySelector('.app').classList.remove('loading');
     $('intro').textContent = '기도제목을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
     return;
@@ -181,7 +369,7 @@
   $('footer').textContent = M.footer || '';
   document.title = M.title + ' 기도제목';
 
-  Poster.render($('poster'), (M.poster && M.poster.els) ? M.poster : Poster.defaults(), { photos: P, data: M });
+  renderFiji((M.fiji && M.fiji.length) ? M.fiji : FIJI_DEFAULT);
   document.querySelector('.app').classList.remove('loading');
 
   function list(items){
