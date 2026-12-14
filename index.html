@@ -335,6 +335,8 @@ body:not(.tp-hero) .tp-rows{display:none}
 @supports (height:100lvh){
   .hero{height:100lvh}
   .tp-hero .hero{padding-bottom:calc(40px + env(safe-area-inset-bottom) + 100lvh - 100svh)}
+  /* 스크롤 문구는 늘 아래 띠 바로 위: 사파리 도구막대가 접히면(dvh가 커지면) 그만큼 아래로 */
+  .scroll-hint{transform:translateY(calc(100dvh - 100svh));transition:opacity 1s ease,transform .3s ease}
 }
 /* 휴대폰·세로 태블릿: 지도 → 피지에 대해서 순서 */
 @media (max-width:899px),(max-width:1100px) and (orientation:portrait){
