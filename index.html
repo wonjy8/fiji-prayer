@@ -418,7 +418,8 @@ body:not(.tp-hero) .tp-rows{display:none}
   function fitHero(){ hero.style.height = window.innerHeight + 'px'; }
   fitHero(); var fw = window.innerWidth;
   window.addEventListener('resize', function(){ if (window.innerWidth !== fw) { fw = window.innerWidth; fitHero(); } });
-  var tpS = 30, rows = document.createElement('div'); rows.className = 'tp-rows'; rows.style.setProperty('--tp-s', tpS + 'px');
+  // 가로(좌우 분할)에서는 물고기 무늬를 조금 크게
+  var tpS = window.matchMedia('(min-width:1101px), (min-width:900px) and (orientation:landscape)').matches ? 42 : 30, rows = document.createElement('div'); rows.className = 'tp-rows'; rows.style.setProperty('--tp-s', tpS + 'px');
   var n = Math.ceil(hero.offsetHeight / tpS) + 1, html = '', k = (tpS / 48).toFixed(4);
   var dot = function(x, y){ return 'M' + (x - 1.4) + ' ' + y + 'a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z'; };
   var shapes = ['M0 0H48V3H0Z', dot(3, 14), 'M8 14L18 6L37 14L18 22Z', 'M37 14L45 8V20Z', 'M2 28V40L9 34Z', 'M9 34L30 26L39 34L30 42Z', dot(44, 34)]
