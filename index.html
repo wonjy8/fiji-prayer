@@ -7,6 +7,7 @@
 <title>피지 단기선교 기도제목</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preload" href="fonts/NanumSonPyeonJiCe.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/group.jpg" as="image" fetchpriority="high">
 <style>
   /* 나눔손글씨 손편지체 (자주 쓰는 한글 2,350자만 담은 파일) */
   @font-face{font-family:"Nanum SonPyeonJiCe";src:url("fonts/NanumSonPyeonJiCe.woff2") format("woff2");font-display:swap}
@@ -278,6 +279,8 @@ body:not(.tp-hero) .tp-rows{display:none}
   .hand{width:100%;max-height:30vh;max-height:30svh}
   .ttl span{font-size:20px}
   .photo{grid-column:2;grid-row:2;margin:0;width:100%;height:auto;aspect-ratio:1 / .62;min-height:0}
+  .photo{-webkit-mask-image:none;mask-image:none;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(60,45,20,.14);
+    transition:opacity .7s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
   .names{grid-column:2;grid-row:3;margin:18px 0 0;font-size:15px}
   .scroll-hint{grid-column:1 / -1;grid-row:5;margin:0}
   .fiji{padding:40px max(64px,calc(50vw - 560px)) 56px}
@@ -288,6 +291,21 @@ body:not(.tp-hero) .tp-rows{display:none}
   .tp-mod #fiji-cards .fcard+.fcard{margin:0}
   .tp-mod #fiji-cards .fcard+.fcard::before{display:none}
   .go-pray{max-width:520px;margin:48px auto 4px;font-size:34px}
+}
+
+/* ── 노트북·가로 태블릿: 기도제목 화면 넓게 (공통 기도제목 2열, 팀원 가운데 정렬) ── */
+@media (min-width:1101px), (min-width:900px) and (orientation:landscape){
+  .app.view-pray{max-width:none;box-shadow:none;--pw:max(64px,calc(50vw - 560px))}
+  .app.view-pray .intro{margin:8px var(--pw) 0;padding:26px 0;text-align:center;font-size:15.5px}
+  .app.view-pray .panel{padding:28px var(--pw) 56px}
+  #panel-common{column-count:2;column-gap:48px}
+  #panel-common .group,#panel-common .group:first-child{margin:0 0 40px;break-inside:avoid}
+  .tp-mod #panel-common .group+.group::before{display:none}
+  .app.view-pray .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 16px}
+  .app.view-pray .member{width:136px}
+  .app.view-pray~.go-fiji{right:max(64px,calc(50vw - 560px))}
+  .app.view-pray footer{padding-left:var(--pw);padding-right:var(--pw)}
+  .tp-trad .app.view-pray footer::before{margin:0 calc(-1 * var(--pw)) 20px}
 }
 </style>
 </head>
