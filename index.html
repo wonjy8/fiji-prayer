@@ -88,11 +88,10 @@
   .todo p{font-size:13px;color:var(--muted);margin-top:14px}
   .fcard h3{font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:32px;font-weight:400;line-height:1.15;color:var(--cream);margin-bottom:10px}
   .fcard p{font-size:15.5px;white-space:pre-line}
-  .fcard p+p,.fcard p+.facts,.fcard .facts+p{margin-top:12px}
-  .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;border-top:1px solid var(--line)}
+  .fcard p+p,.fcard p+.facts{margin-top:12px} .fcard .facts+p{margin-top:16px}
+  .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
   .facts dt,.facts dd{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-  .facts dt{color:var(--blue);font-weight:800}
-  .facts :nth-last-child(-n+2){border-bottom:0}
+  .facts dt{color:var(--blue);font-weight:800;padding-right:16px}
   .reveal{opacity:0;transform:translateY(48px) scale(.97);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
   .fcard .facts>*{opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
