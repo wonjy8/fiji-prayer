@@ -333,6 +333,16 @@ body:not(.tp-hero) .tp-rows{display:none}
 @media (min-width:600px){.tp-card .fiji .fcard{padding-top:40px}}
 .fiji .map-card,.tp-card .fiji .map-card{padding:14px}
 .fcard .hl{font-weight:800;color:#8C3B1F}
+@supports (height:100lvh){
+  .hero{height:100lvh}
+  .tp-hero .hero{padding-bottom:calc(40px + env(safe-area-inset-bottom) + 100lvh - 100svh)}
+}
+/* 휴대폰·세로 태블릿: 지도 → 피지에 대해서 순서 */
+@media (max-width:899px),(max-width:1100px) and (orientation:portrait){
+  #fiji-cards{display:flex;flex-direction:column;gap:20px}
+  #fiji-cards .fcard,.tp-mod #fiji-cards .fcard+.fcard{margin:0}
+  #fiji-cards .map-card{order:-1}
+}
 .fmap{aspect-ratio:700/520;background:#B9D6E3;box-shadow:inset 0 0 0 1px rgba(43,27,20,.25);overflow:hidden}
 .fmap svg{display:block;width:100%;height:100%;font-family:Pretendard,sans-serif}
 @media (min-width:1101px),(min-width:900px) and (orientation:landscape){
@@ -475,7 +485,9 @@ body:not(.tp-hero) .tp-rows{display:none}
 
   // 사진이 화면 폭보다 좁게 놓이면(창 크기에 따라) 위아래 흐림 대신 둥근 모서리로
   function fitHero(){
-    hero.style.height = window.innerHeight + 'px';
+    // 아이폰 사파리: 주소창이 줄어들어도 아래 피지 부분이 보이지 않게 큰 화면 높이(100lvh)를 쓰고,
+    // 내용은 처음 보이는 화면(100svh) 안에 오도록 아래 여백을 더함 (CSS). 지원 안 되면 예전처럼 창 높이로
+    if (!(window.CSS && CSS.supports('height', '100lvh'))) hero.style.height = window.innerHeight + 'px';
     var ph = $('photo'); if (ph) hero.classList.toggle('photo-inset', ph.offsetWidth < hero.clientWidth - 1);
   }
   fitHero(); var fw = window.innerWidth;
