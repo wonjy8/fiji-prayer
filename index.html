@@ -285,6 +285,7 @@ body:not(.tp-hero) .tp-rows{display:none}
   .fiji-head{font-size:52px}
   #fiji-cards{display:grid;grid-template-columns:1fr 1fr;gap:32px 28px;align-items:start}
   .tp-mod #fiji-cards .fcard{margin:0}
+  .tp-mod #fiji-cards .fcard+.fcard{margin:0}
   .tp-mod #fiji-cards .fcard+.fcard::before{display:none}
   .go-pray{max-width:520px;margin:48px auto 4px;font-size:34px}
 }
@@ -390,7 +391,9 @@ body:not(.tp-hero) .tp-rows{display:none}
   });
   function go(){
     hero.classList.add('go');
-    photoAt = Date.now() + 750; showPhoto(); showNames();
+    // 가로(좌우 분할)에서는 제목과 단체사진이 거의 함께 나오게
+    var wide = window.matchMedia('(min-width:1101px), (min-width:900px) and (orientation:landscape)').matches;
+    photoAt = Date.now() + (wide ? 120 : 750); showPhoto(); showNames();
     setTimeout(function(){ hero.classList.add('hint'); unlock(); }, noMotion ? 0 : 3600);
   }
 
