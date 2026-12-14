@@ -385,7 +385,24 @@ body:not(.tp-hero) .tp-rows{display:none}
   }
   // '아래로 스크롤해 주세요'를 누르면 피지 소개로 부드럽게 내려가기
   (function(h){
-    function down(){ var f = $('fiji'); if (!f) return; window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset, behavior: noMotion ? 'auto' : 'smooth' }); }
+    // 천천히 시작해서 천천히 멈추는 스크롤 (거리에 따라 1.1~1.6초). 사용자가 직접 스크롤하면 바로 멈춤
+    function down(){
+      var f = $('fiji'); if (!f) return;
+      var y0 = window.pageYOffset, max = document.documentElement.scrollHeight - window.innerHeight;
+      var y1 = Math.min(max, f.getBoundingClientRect().top + y0), d = y1 - y0;
+      if (noMotion || Math.abs(d) < 2) { window.scrollTo(0, y1); return; }
+      var dur = Math.min(1600, Math.max(1100, Math.abs(d) * 1.4)), t0 = null, stop = false;
+      var ease = function(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      var cancel = function(){ stop = true; };
+      ['wheel', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, cancel, { once: true, passive: true }); });
+      (function step(ts){
+        if (stop) return;
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        window.scrollTo(0, y0 + d * ease(k));
+        if (k < 1) requestAnimationFrame(step);
+      })(performance.now());
+    }
     h.addEventListener('click', down);
     h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); down(); } });
   })($('scroll-hint'));
