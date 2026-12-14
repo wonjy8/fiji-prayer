@@ -348,6 +348,10 @@ body:not(.tp-hero) .tp-rows{display:none}
 @media (min-width:1101px),(min-width:900px) and (orientation:landscape){
   .tp-mod #fiji-cards .fcard+.fcard{margin:0}
   .tp-mod #fiji-cards .fcard:only-child{grid-column:1/-1;width:min(100%,760px);margin:0 auto}
+  /* 지도 카드 높이를 옆 정보 카드에 맞춤 */
+  #fiji-cards{align-items:stretch}
+  #fiji-cards .map-card{position:relative;min-height:320px}
+  #fiji-cards .map-card .fmap{position:absolute;inset:14px;aspect-ratio:auto}
   .app.view-pray #intro{margin:0 0 8px;padding-left:calc(var(--pw) + 24px);padding-right:calc(var(--pw) + 24px)}
   .app.view-pray #intro::before{left:var(--pw);right:var(--pw)}
 }
