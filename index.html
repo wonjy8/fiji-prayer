@@ -289,6 +289,21 @@ body:not(.tp-hero) .tp-rows{display:none}
   .tp-mod #fiji-cards .fcard+.fcard::before{display:none}
   .go-pray{max-width:520px;margin:48px auto 4px;font-size:34px}
 }
+
+/* ── 노트북·가로 태블릿: 기도제목 화면 넓게 (공통 기도제목 2열, 팀원 가운데 정렬) ── */
+@media (min-width:1101px), (min-width:900px) and (orientation:landscape){
+  .app.view-pray{max-width:none;box-shadow:none;--pw:max(64px,calc(50vw - 560px))}
+  .app.view-pray .intro{margin:8px var(--pw) 0;padding:26px 0;text-align:center;font-size:15.5px}
+  .app.view-pray .panel{padding:28px var(--pw) 56px}
+  #panel-common{column-count:2;column-gap:48px}
+  #panel-common .group,#panel-common .group:first-child{margin:0 0 40px;break-inside:avoid}
+  .tp-mod #panel-common .group+.group::before{display:none}
+  .app.view-pray .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 16px}
+  .app.view-pray .member{width:136px}
+  .app.view-pray~.go-fiji{right:max(64px,calc(50vw - 560px))}
+  .app.view-pray footer{padding-left:var(--pw);padding-right:var(--pw)}
+  .tp-trad .app.view-pray footer::before{margin:0 calc(-1 * var(--pw)) 20px}
+}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
