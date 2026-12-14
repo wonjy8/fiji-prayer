@@ -268,6 +268,26 @@ body:not(.tp-hero) .tp-rows{display:none}
   .go-fiji{font-size:25px;padding:12px 18px 15px}
   footer{font-size:15.5px}
 }
+
+/* ── 노트북·가로 태블릿: 첫 화면 좌우 분할, 피지 카드 2열 (기도제목 화면은 가운데 기둥 유지) ── */
+@media (min-width:1101px), (min-width:900px) and (orientation:landscape){
+  .app:not(.view-pray){max-width:none;box-shadow:none}
+  .tp-hero .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr auto;
+    column-gap:48px;align-items:center;justify-items:center;padding:56px max(48px,calc(50vw - 720px)) 40px}
+  .ttl{grid-column:1;grid-row:2 / 4;margin:0}
+  .hand{width:100%;max-height:30vh;max-height:30svh}
+  .ttl span{font-size:20px}
+  .photo{grid-column:2;grid-row:2;margin:0;width:100%;height:auto;aspect-ratio:1 / .62;min-height:0}
+  .names{grid-column:2;grid-row:3;margin:18px 0 0;font-size:15px}
+  .scroll-hint{grid-column:1 / -1;grid-row:5;margin:0}
+  .fiji{padding:40px max(64px,calc(50vw - 560px)) 56px}
+  .tp-trad .fiji::after{margin:56px calc(-1 * max(64px,calc(50vw - 560px))) -56px}
+  .fiji-head{font-size:52px}
+  #fiji-cards{display:grid;grid-template-columns:1fr 1fr;gap:32px 28px;align-items:start}
+  .tp-mod #fiji-cards .fcard{margin:0}
+  .tp-mod #fiji-cards .fcard+.fcard::before{display:none}
+  .go-pray{max-width:520px;margin:48px auto 4px;font-size:34px}
+}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
