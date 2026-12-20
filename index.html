@@ -356,6 +356,49 @@ body:not(.tp-hero) .tp-rows{display:none}
   .app.view-pray #intro{margin:0 0 8px;padding-left:calc(var(--pw) + 24px);padding-right:calc(var(--pw) + 24px)}
   .app.view-pray #intro::before{left:var(--pw);right:var(--pw)}
 }
+
+/* ── 기도제목 화면: 타파 패턴 스타일 (아티팩트 '피지선교 타파 패턴' 사용 가이드 기준) ── */
+/* 하단 탭 바: 둥근 알약 → 각진 크림 상자 + 먹색 테두리 + 위아래 톱니 띠 */
+.tabs-inner{border-radius:0;padding:12px 6px;background:#EDE3CF;border:0;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 0 0 1.5px #2B1B14,0 6px 18px rgba(43,27,20,.18)}
+.tabs-inner::before,.tabs-inner::after{content:"";position:absolute;left:1.5px;right:1.5px;height:6px;pointer-events:none;
+  background:var(--b-before) 0 0/100% 100% no-repeat}
+.tabs-inner::before{top:0} .tabs-inner::after{bottom:0;transform:scaleY(-1)}
+.tab-pill{top:12px;bottom:12px;left:6px;width:calc((100% - 12px) / var(--n,2));border-radius:0;background:#2B1B14}
+.tab{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:0;
+  font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:20px;font-weight:400;line-height:1;
+  color:#2B1B14;padding:9px 4px 10px;-webkit-tap-highlight-color:transparent}
+.tab[aria-selected="true"]{color:#EDE3CF}
+.tab::before{content:"";flex:none;width:16px;height:16px;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tab[data-tab="common"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 8V112M18 44H102' stroke='%23000' stroke-width='16' fill='none'/%3E%3C/svg%3E")}
+.tab[data-tab="team"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='14' y='38' width='70' height='42' rx='21'/%3E%3Ccircle cx='94' cy='44' r='16'/%3E%3Cpath d='M28 76V104M44 76V104M62 76V104M76 76V104' stroke='%23000' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E")}
+.tab[data-tab="me"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M110 60Q70 14 28 52L8 34L15 60L8 86L28 68Q70 106 110 60Z'/%3E%3C/svg%3E")}
+.tab[aria-selected="true"]::before{background:#C79A6B}
+@media (min-width:600px) and (max-width:899px), (min-width:600px) and (max-width:1100px) and (orientation:portrait){
+  .tab{font-size:24px;padding:12px 4px 13px} .tab::before{width:19px;height:19px}
+}
+/* 기도제목 카드: 각진 모서리 + 먹색 테두리 + 옅은 타일 배경 (위 톱니 띠는 그대로) */
+.card,.tp-card .card{border-radius:0;border:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23FBF6EC'/%3E%3Cpath d='M0 0L40 40M40 0L0 40' stroke='%23D8C4A2' stroke-opacity='.35' stroke-width='1.2'/%3E%3Cpath d='M20 16L24 20L20 24L16 20Z' fill='%23D3A98C' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/40px 40px,#FBF6EC;
+  box-shadow:inset 0 0 0 1.5px #2B1B14,0 6px 18px rgba(43,27,20,.1)}
+.tp-card .card::after{left:1.5px;right:1.5px}
+.prayer{border-bottom-color:rgba(43,27,20,.16)}
+/* 번호: 동그라미 → 적갈색 마름모 */
+.num{width:26px;height:26px;border-radius:0;margin-top:-1px;background:#8C3B1F;color:#EDE3CF;font-size:11.5px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+/* 묶음 제목 앞 적갈색 마름모 */
+.group-title::before{content:"";flex:none;width:9px;height:9px;background:#8C3B1F;transform:rotate(45deg)}
+#panel-common .group-title::before{width:10px;height:10px}
+/* 팀원 사진 테두리: 파랑 → 먹색 */
+.avatar{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #2B1B14}
+.me-head .avatar,.sheet .avatar{box-shadow:0 0 0 4px var(--bg),0 0 0 6px #2B1B14}
+.me-head .role,.sheet .role{color:#8C3B1F}
+/* 개인 기도제목 창: 뒤로·이전·다음 버튼도 타파 버튼 모양 */
+.back{border-radius:0;background:#EDE3CF;color:#2B1B14;box-shadow:inset 0 0 0 1.5px #2B1B14,0 4px 12px rgba(43,27,20,.14)}
+.nav button{border:0;border-radius:0;background:#EDE3CF;color:#2B1B14;box-shadow:inset 0 0 0 1.5px #2B1B14,0 4px 12px rgba(43,27,20,.1)}
+.sheet-head{border-bottom-color:rgba(43,27,20,.2)}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
@@ -765,7 +808,7 @@ body:not(.tp-hero) .tp-rows{display:none}
     ['.tp-title .fiji-head','after','dbl'],
     ['.tp-mod #fiji-cards .fcard+.fcard','before','cross'],
     ['.tp-mod #panel-common .group+.group','before','dots'],
-    ['.tp-card .fcard','after','teeth'], ['.tp-card .card','after','teeth'], ['.go-pray','before','teeth'], ['.go-fiji','after','teeth']
+    ['.tp-card .fcard','after','teeth'], ['.tp-card .card','after','teeth'], ['.go-pray','before','teeth'], ['.go-fiji','after','teeth'], ['.tabs-inner','before','teeth']
   ];
   var cache = {};
   function svgFor(kind, w, h){
@@ -785,6 +828,7 @@ body:not(.tp-hero) .tp-rows{display:none}
   var q = 0; function soon(){ if (!q) q = requestAnimationFrame(function(){ q = 0; paint(); }); }
   paint(); window.addEventListener('resize', soon); window.addEventListener('load', soon);
   new MutationObserver(soon).observe(document.querySelector('.app'), {childList:true, subtree:true});
+  new MutationObserver(soon).observe(document.querySelector('.app'), {attributes:true, attributeFilter:['class']}); // 기도제목 화면으로 바뀌면 탭 바 띠 다시 그리기
 })();
 </script>
 </body>
