@@ -229,14 +229,14 @@ body:not(.tp-hero) .tp-rows{display:none}
 .go-pray:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px #2B1B14,0 2px 8px rgba(43,27,20,.12)}
 .go-pray b{width:10px;height:10px;background:#8C3B1F;transform:rotate(45deg);flex:none}
 .go-pray b{width:9px;height:9px}
-.go-fiji{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(16px,calc(50% - var(--w) / 2 + 16px));z-index:30;
+.go-fiji{position:absolute;top:calc(14px + env(safe-area-inset-top));right:max(16px,calc(50% - var(--w) / 2 + 16px));z-index:30;
   display:none;appearance:none;border:0;border-radius:0;background:#EDE3CF;color:#2B1B14;
   box-shadow:inset 0 0 0 1.5px #2B1B14,0 4px 14px rgba(43,27,20,.14);font-family:"Nanum SonPyeonJiCe",Pretendard,sans-serif;font-size:21px;line-height:1;
   padding:10px 14px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
 .go-fiji::after{content:"";position:absolute;left:1.5px;right:1.5px;bottom:0;height:5px;background:var(--b-after) 0 0/100% 100% no-repeat;transform:scaleY(-1)}
 .go-fiji:active{transform:translateY(1px)}
 .go-fiji b{display:inline-block;width:7px;height:7px;background:#8C3B1F;transform:rotate(45deg);margin-right:8px;vertical-align:.15em}
-.app.view-pray~.go-fiji{display:block}
+.app.view-pray~.go-fiji{display:block} /* 화면 맨 위에 붙어 있고 스크롤하면 함께 올라감 */
 
 /* ── 세로형 화면(폰·태블릿 세로·좁은 창)은 항상 화면 폭을 꽉 채움 (가로 배치가 아닌 모든 경우) ── */
 @media (max-width:899px), (max-width:1100px) and (orientation:portrait){
@@ -373,9 +373,11 @@ body:not(.tp-hero) .tp-rows{display:none}
 @media (min-width:600px) and (max-width:899px), (min-width:600px) and (max-width:1100px) and (orientation:portrait){
   .tab{font-size:24px;padding:12px 4px 13px}
 }
-/* 기도제목 카드: 각진 모서리 + 먹색 테두리 + 옅은 타일 배경 (위 톱니 띠는 그대로) */
+/* 기도제목 화면 배경: 옅은 타일 (카드용 타일을 화면 배경으로) */
+.app.view-pray,.sheet{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 0L40 40M40 0L0 40' stroke='%23D8C4A2' stroke-opacity='.35' stroke-width='1.2'/%3E%3Cpath d='M20 16L24 20L20 24L16 20Z' fill='%23D3A98C' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/40px 40px,var(--noise),var(--bg)}
+/* 기도제목 카드: 각진 모서리 + 먹색 테두리 + 무늬 없는 밝은 바탕 (위 톱니 띠는 그대로) */
 .card,.tp-card .card{border-radius:0;border:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23FBF6EC'/%3E%3Cpath d='M0 0L40 40M40 0L0 40' stroke='%23D8C4A2' stroke-opacity='.35' stroke-width='1.2'/%3E%3Cpath d='M20 16L24 20L20 24L16 20Z' fill='%23D3A98C' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/40px 40px,#FBF6EC;
+  background:#fffdf8;
   box-shadow:inset 0 0 0 1.5px #2B1B14,0 6px 18px rgba(43,27,20,.1)}
 .tp-card .card::after{left:1.5px;right:1.5px}
 .prayer{border-bottom-color:rgba(43,27,20,.16)}
@@ -594,6 +596,9 @@ body:not(.tp-hero) .tp-rows{display:none}
     namesLoaded = true; showNames();
   }
   setPhoto('images/group.jpg');
+  // 이름 자리를 미리 잡아 둠: 기도제목을 불러온 뒤에 이름이 들어오면서 제목·사진이 위로 튀던 문제 방지
+  // (보이는 건 불러온 뒤. 관리자에서 저장한 이름이 있으면 그걸로 바꿔 끼움)
+  setNames(window.PHOTO_NAMES || []); namesLoaded = false;
   function onScroll(){
     var y = window.scrollY;
     hero.classList.toggle('away', y > 30);
