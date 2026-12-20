@@ -634,8 +634,10 @@ body:not(.tp-hero) .tp-rows{display:none}
   }
 
   try {
-    var res = await Promise.all([sbGet('site?id=eq.1&select=data'), sbGet('photos?select=id,data'), loadCommon(), loadMembers()]);
-    M = res[0][0].data;
+    // 사이트 설정·사진(Supabase)이 안 불러와져도 기도제목(구글 시트)은 보이게: Supabase 실패는 빈 값으로 넘어감
+    var soft = function(p){ return p.catch(function(){ return []; }); };
+    var res = await Promise.all([soft(sbGet('site?id=eq.1&select=data')), soft(sbGet('photos?select=id,data')), loadCommon(), loadMembers()]);
+    M = (res[0][0] && res[0][0].data) || {};
     res[1].forEach(function(p){ P[p.id] = p.data; });
     M.common = res[2]; M.members = res[3];
   } catch (e) {
@@ -650,7 +652,7 @@ body:not(.tp-hero) .tp-rows{display:none}
   $('intro').textContent = M.intro || '';
   if (!M.intro) $('intro').hidden = true;
   $('footer').textContent = M.footer || '';
-  document.title = M.title + ' 기도제목';
+  if (M.title) document.title = M.title + ' 기도제목';
 
   renderFiji((M.fiji && M.fiji.length) ? M.fiji : FIJI_DEFAULT);
   setNames((M.photoNames && M.photoNames.length) ? M.photoNames : PHOTO_NAMES);
@@ -699,7 +701,7 @@ body:not(.tp-hero) .tp-rows{display:none}
     $('panel-me').innerHTML = '<div class="me-head"><div class="avatar"></div><h2>'+esc(me.name)+'</h2><div class="role">'+esc(me.role||'')+'</div></div>'+
       '<div class="group-title">기도제목</div><div class="card">'+(list(me.prayers) || '<div class="empty">기도제목을 준비하고 있어요</div>')+'</div>';
     avatar($('panel-me').querySelector('.avatar'), me);
-    document.title = me.name + ' 기도제목 · ' + M.title;
+    document.title = me.name + ' 기도제목' + (M.title ? ' · ' + M.title : '');
   }
 
   // tabs
