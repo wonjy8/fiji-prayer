@@ -405,6 +405,14 @@ body:not(.tp-hero) .tp-rows{display:none}
 #panel-common .card .group-title{margin:0;padding:18px 0 12px;border-bottom:1px solid rgba(43,27,20,.16)}
 #panel-common .card .group-title::before{display:none}
 #panel-common .card .group-title+.prayer{padding-top:16px}
+/* 기도제목 화면 맨 아래: '함께 기도해 주셔서 감사합니다' 문구와 그 아래 빈 영역 없앰. 마무리 띠만 남기고 하단바는 띠 위에 떠 있음 */
+footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
+.app.view-pray{display:flex;flex-direction:column} .app.view-pray footer{margin-top:auto} /* 내용이 짧아도 띠는 화면 맨 아래에 */
+.tp-trad footer::before,.tp-trad .app.view-pray footer::before{margin:0}
+/* 기도제목 화면 맨 위 안내 문구: 더 크고 굵게 */
+.app.view-pray #intro{font-size:17px;font-weight:700;line-height:1.65;color:var(--text)}
+@media (min-width:600px){.app.view-pray #intro{font-size:20px}}
+@media (min-width:1101px),(min-width:900px) and (orientation:landscape){.app.view-pray #intro{font-size:22px}}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
