@@ -413,6 +413,11 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
 .app.view-pray #intro{font-size:17px;font-weight:700;line-height:1.65;color:var(--text)}
 @media (min-width:600px){.app.view-pray #intro{font-size:20px}}
 @media (min-width:1101px),(min-width:900px) and (orientation:landscape){.app.view-pray #intro{font-size:22px}}
+/* 넓은 화면 공통 기도제목: 다단(columns) 대신 2열 격자. 사파리에서 오른쪽 단이 내려가고 그림자 조각이 남던 문제 방지, 같은 줄 카드는 윗선이 맞음 */
+@media (min-width:1101px),(min-width:900px) and (orientation:landscape){
+  #panel-common{column-count:auto;display:grid;grid-template-columns:1fr 1fr;gap:40px 48px;align-items:start}
+  #panel-common .group,#panel-common .group:first-child{margin:0;break-inside:auto}
+}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
