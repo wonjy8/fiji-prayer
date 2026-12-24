@@ -397,6 +397,10 @@ body:not(.tp-hero) .tp-rows{display:none}
 .back{border-radius:0;background:#EDE3CF;color:#2B1B14;box-shadow:inset 0 0 0 1.5px #2B1B14,0 4px 12px rgba(43,27,20,.14)}
 .nav button{border:0;border-radius:0;background:#EDE3CF;color:#2B1B14;box-shadow:inset 0 0 0 1.5px #2B1B14,0 4px 12px rgba(43,27,20,.1)}
 .sheet-head{border-bottom-color:rgba(43,27,20,.2)}
+/* 피지 정보 카드 안쪽 여백: 위·아래·좌우가 눈으로 보기에 같게 (손글씨 제목은 글자 위에 빈 공간이 있어 위쪽 여백을 조금 덜 줌) */
+.fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:13px 22px 16px}
+@media (min-width:600px){.fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:28px 36px 31px}}
+@media (min-width:1101px),(min-width:900px) and (orientation:landscape){.fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:24px 32px 27px}}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
