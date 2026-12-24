@@ -401,6 +401,10 @@ body:not(.tp-hero) .tp-rows{display:none}
 .fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:13px 22px 16px}
 @media (min-width:600px){.fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:28px 36px 31px}}
 @media (min-width:1101px),(min-width:900px) and (orientation:landscape){.fiji .fcard:not(.map-card),.tp-card .fiji .fcard:not(.map-card){padding:24px 32px 27px}}
+/* 공통 기도제목: 묶음 제목을 카드 안 맨 위에 (피지 정보 카드 제목과 같은 모양) */
+#panel-common .card .group-title{margin:0;padding:18px 0 12px;border-bottom:1px solid rgba(43,27,20,.16)}
+#panel-common .card .group-title::before{display:none}
+#panel-common .card .group-title+.prayer{padding-top:16px}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
@@ -673,7 +677,7 @@ body:not(.tp-hero) .tp-rows{display:none}
     return (items||[]).filter(Boolean).map(function(t,i){return '<div class="prayer"><span class="num">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('');
   }
   $('panel-common').innerHTML = M.common.map(function(g){
-    return '<div class="group"><div class="group-title">'+esc(g.group)+'</div><div class="card">'+list(g.items)+'</div></div>';
+    return '<div class="group"><div class="card">'+(g.group ? '<div class="group-title">'+esc(g.group)+'</div>' : '')+list(g.items)+'</div></div>';
   }).join('');
 
   function avatar(el, m){
