@@ -418,6 +418,29 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
   #panel-common:not([hidden]){column-count:auto;display:grid;grid-template-columns:1fr 1fr;gap:40px 48px;align-items:start}
   #panel-common .group,#panel-common .group:first-child{margin:0;break-inside:auto}
 }
+/* PC(넓은 화면)에서 글씨 전체를 조금 크게. 휴대폰·태블릿 세로는 그대로 */
+@media (min-width:1101px),(min-width:900px) and (orientation:landscape){
+  .ttl span{font-size:23px} .scroll-hint{font-size:15px}
+  .names{font-size:17px}
+  .fiji-head{font-size:58px} .fiji-head small{font-size:16px}
+  .fiji .fcard h3{font-size:40px!important}
+  .fcard p,.facts dt,.facts dd{font-size:18px}
+  .go-pray{font-size:38px}
+  .go-fiji{font-size:24px;padding:11px 16px 14px}
+  .prayer{font-size:18px;padding:16px 0;gap:14px}
+  .num{width:30px;height:30px;font-size:13px}
+  #panel-common .card .group-title,#panel-common .group-title{font-size:38px}
+  .group-title{font-size:16px}
+  .team-hint{font-size:15.5px}
+  .m-name{font-size:17px} .m-role{font-size:14px}
+  .me-head h2{font-size:30px} .me-head .role,.sheet .role{font-size:15px}
+  .sheet h2{font-size:32px}
+  .empty{font-size:16px}
+  .app.view-pray #intro{font-size:24px}
+  .nav button{font-size:16px}
+  .tab{font-size:23px;padding:12px 4px 13px}
+  .tabs{max-width:400px}
+}
 </style>
 </head>
 <body class="tp-hero tp-trad tp-title tp-mod tp-card">
