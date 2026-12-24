@@ -48,6 +48,31 @@ window.PHOTO_NAMES = [
   ],
 ];
 
+// 팀원 얼굴 기본 사진 (단체사진에서 잘라냄). 시트 '사진' 칸이나 관리자에서 올린 사진이 있으면 그걸 먼저 씀
+window.MEMBER_FACES = {
+  '정신영': 'images/faces/01.jpg',
+  '장서윤': 'images/faces/02.jpg',
+  '임리사': 'images/faces/03.jpg',
+  '이수경': 'images/faces/04.jpg',
+  '양하린': 'images/faces/05.jpg',
+  '길서영': 'images/faces/06.jpg',
+  '정서영': 'images/faces/07.jpg',
+  '도은교': 'images/faces/08.jpg',
+  '김지인': 'images/faces/09.jpg',
+  '김아인': 'images/faces/10.jpg',
+  '이재은': 'images/faces/11.jpg',
+  '김영한': 'images/faces/14.jpg',
+  '조은': 'images/faces/16.jpg',
+  '박찬웅': 'images/faces/17.jpg',
+  '강수혁': 'images/faces/18.jpg',
+  '민지원': 'images/faces/19.jpg',
+  '원종유': 'images/faces/20.jpg',
+  '서은수': 'images/faces/21.jpg',
+  '이동진': 'images/faces/22.jpg',
+  '이주은': 'images/faces/23.jpg',
+  '최유건': 'images/faces/24.jpg',
+};
+
 // 피지 정보 카드 기본값 (관리자에서 저장한 게 있으면 그걸 씀)
 // 내용 줄 중 '이름: 값' 모양은 표로 보여줌, **글자** 는 굵은 갈색으로 강조
 window.FIJI_DEFAULT = [
