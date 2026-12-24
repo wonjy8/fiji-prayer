@@ -697,8 +697,8 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
     var n = m.name || '?';
     el.dataset.who = m.name;
     el.textContent = n.charAt(n.length > 2 ? 1 : 0);
-    // 시트 사진 우선, 안 되면 관리자에서 올린 사진
-    var srcs = [m.photo, P['m:' + m.name]].filter(Boolean);
+    // 시트 사진 우선, 안 되면 관리자에서 올린 사진, 그것도 없으면 단체사진에서 자른 얼굴
+    var srcs = [m.photo, P['m:' + m.name], (window.MEMBER_FACES || {})[m.name]].filter(Boolean);
     (function next(){
       var src = srcs.shift(); if (!src) return;
       var i = new Image(); i.alt = n; i.referrerPolicy = 'no-referrer';
