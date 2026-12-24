@@ -281,7 +281,9 @@ body:not(.tp-hero) .tp-rows{display:none}
 @media (min-width:1101px), (min-width:900px) and (orientation:landscape){
   .app:not(.view-pray){max-width:none;box-shadow:none}
   .tp-hero .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr auto;
-    column-gap:48px;align-items:center;justify-items:center;padding:56px max(48px,calc(50vw - 720px)) 40px}
+    column-gap:clamp(48px,4vw,96px);align-items:center;justify-items:center;padding:56px max(48px,6vw) 40px}
+  /* 넓은 창에서도 가운데로 몰리지 않게 좌우 여백은 화면 폭의 6%로 같게. 사진은 화면 높이를 넘지 않게 */
+  .tp-hero .photo{max-width:calc((100vh - 300px) / .62);max-width:calc((100svh - 300px) / .62)}
   .ttl{grid-column:1;grid-row:2;margin:0}
   .hand{width:100%;max-height:30vh;max-height:30svh}
   .ttl span{font-size:20px}
