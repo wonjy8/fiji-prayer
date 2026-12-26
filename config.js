@@ -74,6 +74,9 @@ window.MEMBER_FACES = {
   '김찬우': 'images/faces/25.jpg',
 };
 
+// 팀원 기도제목에서 이름 뒤에 붙일 호칭 (시트의 이름은 그대로 둠)
+window.MEMBER_TITLES = { '김영한': '목사님' };
+
 // 피지 정보 카드 기본값 (관리자에서 저장한 게 있으면 그걸 씀)
 // 내용 줄 중 '이름: 값' 모양은 표로 보여줌, **글자** 는 굵은 갈색으로 강조
 window.FIJI_DEFAULT = [

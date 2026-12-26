@@ -139,7 +139,7 @@
   .me-head .role{font-size:13px;color:var(--blue);font-weight:600}
 
   /* ── Team grid ── */
-  .team-hint{font-size:13px;color:var(--muted);margin:14px 4px 16px}
+  .team-hint{width:fit-content;max-width:100%;margin:62px auto 24px;padding:11px 18px;background:#8C3B1F;color:#FFF9EC;border:1.5px solid #2B1B14;font-size:16px;font-weight:700;line-height:1.4;text-align:center;word-break:keep-all}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px}
   .member{appearance:none;border:0;background:none;font:inherit;color:inherit;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
@@ -431,7 +431,7 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
   .num{width:30px;height:30px;font-size:13px}
   #panel-common .card .group-title,#panel-common .group-title{font-size:38px}
   .group-title{font-size:16px}
-  .team-hint{font-size:15.5px}
+  .team-hint{font-size:19px;padding:13px 26px;margin-top:18px}
   .m-name{font-size:17px} .m-role{font-size:14px}
   .me-head h2{font-size:30px} .me-head .role,.sheet .role{font-size:15px}
   .sheet h2{font-size:32px}
@@ -699,6 +699,9 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
     return;
   }
   M.verse = M.verse || {}; M.common = M.common || []; M.members = M.members || [];
+  // 가나다순. 이름(name)은 사진·개인 링크 연결에 쓰니 그대로 두고, 화면에는 show 를 씀
+  M.members.forEach(function(m){ var t = (window.MEMBER_TITLES || {})[m.name]; m.show = m.name + (t ? ' ' + t : ''); });
+  M.members.sort(function(a, b){ return a.name.localeCompare(b.name, 'ko'); });
 
   $('intro').textContent = M.intro || '';
   if (!M.intro) $('intro').hidden = true;
@@ -732,7 +735,7 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
   }
   M.members.forEach(function(m){
     var b = document.createElement('button'); b.className='member';
-    b.innerHTML = '<div class="avatar"></div><div class="m-name">'+esc(m.name)+'</div><div class="m-role">'+esc(m.role||'')+'</div>';
+    b.innerHTML = '<div class="avatar"></div><div class="m-name">'+esc(m.show)+'</div><div class="m-role">'+esc(m.role||'')+'</div>';
     avatar(b.querySelector('.avatar'), m);
     b.onclick = function(){ openedInApp = true; location.hash = 'm/' + encodeURIComponent(m.id); };
     $('grid').appendChild(b);
@@ -743,16 +746,16 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
   var me = meKey && M.members.find(function(m){ return m.id === meKey.trim(); });
   if (me){
     var tb = document.createElement('button');
-    tb.className = 'tab'; tb.setAttribute('role','tab'); tb.dataset.tab = 'me'; tb.textContent = me.name;
+    tb.className = 'tab'; tb.setAttribute('role','tab'); tb.dataset.tab = 'me'; tb.textContent = me.show;
     var inner = document.querySelector('.tabs-inner');
     inner.insertBefore(tb, inner.querySelector('.tab'));
     inner.style.setProperty('--n', 3);
     document.querySelector('.tab[data-tab="common"]').textContent = '공통';
     document.querySelector('.tab[data-tab="team"]').textContent = '개인';
-    $('panel-me').innerHTML = '<div class="me-head"><div class="avatar"></div><h2>'+esc(me.name)+'</h2><div class="role">'+esc(me.role||'')+'</div></div>'+
+    $('panel-me').innerHTML = '<div class="me-head"><div class="avatar"></div><h2>'+esc(me.show)+'</h2><div class="role">'+esc(me.role||'')+'</div></div>'+
       '<div class="group-title">기도제목</div><div class="card">'+(list(me.prayers) || '<div class="empty">기도제목을 준비하고 있어요</div>')+'</div>';
     avatar($('panel-me').querySelector('.avatar'), me);
-    document.title = me.name + ' 기도제목' + (M.title ? ' · ' + M.title : '');
+    document.title = me.show + ' 기도제목' + (M.title ? ' · ' + M.title : '');
   }
 
   // tabs
@@ -776,12 +779,12 @@ footer,.app.view-pray footer{padding:0;font-size:0;line-height:0}
   function show(idx){
     var m = M.members[idx];
     avatar($('s-avatar'), m);
-    $('s-name').textContent = m.name;
+    $('s-name').textContent = m.show;
     $('s-role').textContent = m.role || '';
     $('s-prayers').innerHTML = list(m.prayers) || '<div class="empty">기도제목을 준비하고 있어요</div>';
     var pv = M.members[idx-1], nx = M.members[idx+1];
-    $('prev').textContent = pv ? '← ' + pv.name : ''; $('prev').style.visibility = pv ? '' : 'hidden';
-    $('next').textContent = nx ? nx.name + ' →' : ''; $('next').style.visibility = nx ? '' : 'hidden';
+    $('prev').textContent = pv ? '← ' + pv.show : ''; $('prev').style.visibility = pv ? '' : 'hidden';
+    $('next').textContent = nx ? nx.show + ' →' : ''; $('next').style.visibility = nx ? '' : 'hidden';
     $('prev').onclick = function(){ location.replace('#m/' + encodeURIComponent(M.members[idx-1].id)); };
     $('next').onclick = function(){ location.replace('#m/' + encodeURIComponent(M.members[idx+1].id)); };
     $('sheet').scrollTop = 0;
