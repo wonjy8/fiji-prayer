@@ -71,6 +71,7 @@ window.MEMBER_FACES = {
   '이동진': 'images/faces/22.jpg',
   '이주은': 'images/faces/23.jpg',
   '최유건': 'images/faces/24.jpg',
+  '김찬우': 'images/faces/25.jpg',
 };
 
 // 피지 정보 카드 기본값 (관리자에서 저장한 게 있으면 그걸 씀)
